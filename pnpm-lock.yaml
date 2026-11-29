@@ -183,7 +183,7 @@ importers:
         version: 0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
       '@mark1russell7/conventions':
         specifier: ^0.57.0
-        version: 0.57.0
+        version: 0.57.2
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.4
@@ -243,7 +243,7 @@ importers:
         version: 0.12.0(zod@4.6.7)
       '@mark1russell7/sqlite':
         specifier: ^0.7.0
-        version: 0.7.2
+        version: 0.7.4
       '@mark1russell7/text':
         specifier: ^0.0.21
         version: 0.0.21
@@ -470,7 +470,7 @@ importers:
     dependencies:
       '@mark1russell7/sqlite':
         specifier: ^0.7.0
-        version: 0.7.2
+        version: 0.7.4
       '@pairrank/core':
         specifier: workspace:*
         version: link:../core
@@ -989,8 +989,8 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.57.0':
-    resolution: {integrity: sha512-fhromWe1teUEXQLmWQzHFh4vDc5GgbrkkOW2J5z9OjmhoP7cZOYWawWnAValNLSHNVcqtO2rZ1WLbZiDQ8uiTg==}
+  '@mark1russell7/conventions@0.57.2':
+    resolution: {integrity: sha512-5s4DL2Qd5Ebt/u+9+IMubSs/zo6zDR4vFiXsfzCSH7AonoKDaXLAcRzUA9jGxSU8XTg+US8D8hEymjgIs9c/8w==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1115,8 +1115,8 @@ packages:
     resolution: {integrity: sha512-uc1KAI7kDz77g6+ssLta9uytc2UNns2ue+my4/jKYdPjDQj1Ijyi76Pco9jRp+Nwil5hYOzGyw0Q/WN7h7di3A==}
     engines: {node: '>=22.16'}
 
-  '@mark1russell7/sqlite@0.7.2':
-    resolution: {integrity: sha512-tUDmEanhoJeL/mVnGvutgKkasTBk5Q4ypchxL81fKToQlE4Pgvfi1DbCTJMHCUmfjt9O63nqJI7g79SbG0QB9Q==}
+  '@mark1russell7/sqlite@0.7.4':
+    resolution: {integrity: sha512-IxkRm99TwIL7ZXuFHZZ9wTuO7sjmmjPorPNPiu2n0jL1W5OtU6nvev1iQ5bW6NRuch8pmBEVduGiMeiEsEzX2w==}
     engines: {node: '>=22.13'}
 
   '@mark1russell7/ste-lint@0.8.0':
@@ -3708,7 +3708,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.26':
     dependencies:
-      '@mark1russell7/conventions': 0.57.0
+      '@mark1russell7/conventions': 0.57.2
 
   '@mark1russell7/boundaries@0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -3750,7 +3750,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.57.0':
+  '@mark1russell7/conventions@0.57.2':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.21
@@ -3836,7 +3836,7 @@ snapshots:
 
   '@mark1russell7/sqlite@0.2.6': {}
 
-  '@mark1russell7/sqlite@0.7.2': {}
+  '@mark1russell7/sqlite@0.7.4': {}
 
   '@mark1russell7/ste-lint@0.8.0':
     dependencies:
