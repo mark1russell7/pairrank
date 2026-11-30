@@ -177,16 +177,16 @@ importers:
     devDependencies:
       '@mark1russell7/api-report':
         specifier: ^0.5.3
-        version: 0.5.26
+        version: 0.5.28
       '@mark1russell7/boundaries':
         specifier: ^0.3.2
         version: 0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
       '@mark1russell7/conventions':
-        specifier: ^0.57.0
-        version: 0.57.2
+        specifier: ^0.59.0
+        version: 0.59.0
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@mark1russell7/ste-lint':
         specifier: ^0.9.0
         version: 0.9.0
@@ -216,7 +216,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@mark1russell7/rigor-generators':
         specifier: ^0.1.16
         version: 0.1.19
@@ -245,8 +245,8 @@ importers:
         specifier: ^0.7.0
         version: 0.7.4
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@pairrank/host':
         specifier: workspace:*
         version: link:../host
@@ -277,7 +277,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -315,8 +315,8 @@ importers:
         specifier: ^0.8.5
         version: 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@mark1russell7/vex':
         specifier: ^0.18.0
         version: 0.18.0
@@ -353,7 +353,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@mark1russell7/rigor-bench':
         specifier: ^0.2.37
         version: 0.2.66(esbuild@0.28.2)
@@ -381,7 +381,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@mark1russell7/rigor-generators':
         specifier: ^0.1.16
         version: 0.1.19
@@ -412,7 +412,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -446,10 +446,10 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@mark1russell7/site-pages':
         specifier: ^0.8.2
-        version: 0.8.9
+        version: 0.8.10
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -477,7 +477,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -503,15 +503,15 @@ importers:
         specifier: ^0.12.0
         version: 0.12.0(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@pairrank/input':
         specifier: workspace:*
         version: link:../input
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -531,8 +531,8 @@ importers:
         specifier: ^0.12.0
         version: 0.12.0(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@pairrank/core':
         specifier: workspace:*
         version: link:../core
@@ -560,7 +560,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@pairrank/store':
         specifier: workspace:*
         version: link:../store
@@ -601,8 +601,8 @@ importers:
   packages/web:
     dependencies:
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@pairrank/host':
         specifier: workspace:*
         version: link:../host
@@ -639,7 +639,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.4
+        version: 2.1.5
       '@mark1russell7/service':
         specifier: ^0.8.5
         version: 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
@@ -950,8 +950,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/api-report@0.5.26':
-    resolution: {integrity: sha512-PEHMCVg8gfaB8mB+PwMrGXAJnvra4n4m2C9b6EqjI08u4FA0pDh13CanHwXZQAOL3L8LLrCNA9bOR9fJaTvlnA==}
+  '@mark1russell7/api-report@0.5.28':
+    resolution: {integrity: sha512-YTtqBG6whqKcmpCNfwseCJ4maANljkxDy5AV70EjBsbPpEs1NznxgUh2VXaEtGTLcMSdL1mmxC/sKgxf/NDWJg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -989,13 +989,13 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.57.2':
-    resolution: {integrity: sha512-5s4DL2Qd5Ebt/u+9+IMubSs/zo6zDR4vFiXsfzCSH7AonoKDaXLAcRzUA9jGxSU8XTg+US8D8hEymjgIs9c/8w==}
+  '@mark1russell7/conventions@0.59.0':
+    resolution: {integrity: sha512-LYn7CDE8P0mMyrc+sx1gnTiHKEdOCLcSrQ7YjfILhaltlZeZflDCazjgX2y9WrtruftRK3EUdqtfNgbJCN/uoQ==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@2.1.4':
-    resolution: {integrity: sha512-+EEUBpLrTBcJoMIOF3C5XMVpzO7eYrermtdleEvWLGNJK9/HGPT9o6GgbsW+Vl+s3/0QrXksc0qOIUlE70HI9Q==}
+  '@mark1russell7/cue@2.1.5':
+    resolution: {integrity: sha512-mmlHp9mw0YL7NCwF0bZclVclRkycDL7+hPTPyOqvKDjLz5U1ebSKlxb5VMKm5RMZyjGxwzEQdyJ+I15XaP63kQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1106,8 +1106,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.9':
-    resolution: {integrity: sha512-QvZd4wAei5HzGOwQ2/NVC+COboucAdIqX5qx5q7hip3rlNt+ZP1hkKC1dlrAu4aLckZ6kEvv8aiABSWzTrxWsA==}
+  '@mark1russell7/site-pages@0.8.10':
+    resolution: {integrity: sha512-FWY5x3byJCL6JzvgWNtBfrIl0cYtGL0AszJeZ3FRGu4s9djx34+sHe6kjsdmYZ/6rdJugrUHVNhMoFhISPOKvQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1137,12 +1137,8 @@ packages:
     resolution: {integrity: sha512-8Tu7DTTpfmpXIy0F2JCyOW1RD91X7tm38c5xiqz3cLdmEkUQViH/06kTBLj+hrzuQPMBGVyxd7snqVG6EpNLdQ==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.0.21':
-    resolution: {integrity: sha512-Y0ZNBrHHeIo9LPJc0dWJrhjQUoK+PQHgotitEaJo3J6xppYPIBqJ0AXQBHjzpdoL7xUWYCqriFNe+WA/4S15KQ==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.0.27':
-    resolution: {integrity: sha512-eHG+8jEF0tIgmTtPSawLCLJJLwPOtaI+3g8FnTDTU0LITCfzl0fiDcqcmqDvvK4qVWZNkLrFosYc/w9TWTB6iA==}
+  '@mark1russell7/text@0.0.28':
+    resolution: {integrity: sha512-U8yHa7xHpvb//aLjTyowHF4hksms/VKGyDKsyj+2sQcmFZWEUfluUilbhVsj7TxruMb/yv8tp65TtU8ZFAWgbw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -3710,9 +3706,9 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/api-report@0.5.26':
+  '@mark1russell7/api-report@0.5.28':
     dependencies:
-      '@mark1russell7/conventions': 0.57.2
+      '@mark1russell7/conventions': 0.59.0
 
   '@mark1russell7/boundaries@0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -3754,13 +3750,13 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.57.2':
+  '@mark1russell7/conventions@0.59.0':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.21
+      '@mark1russell7/text': 0.0.28
       yaml: 2.9.1
 
-  '@mark1russell7/cue@2.1.4': {}
+  '@mark1russell7/cue@2.1.5': {}
 
   '@mark1russell7/files@0.0.2': {}
 
@@ -3834,7 +3830,7 @@ snapshots:
       ws: 8.23.0
       zod: 4.6.7
 
-  '@mark1russell7/site-pages@0.8.9':
+  '@mark1russell7/site-pages@0.8.10':
     dependencies:
       '@mark1russell7/rigor-statistics': 0.2.34
 
@@ -3858,9 +3854,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.13': {}
 
-  '@mark1russell7/text@0.0.21': {}
-
-  '@mark1russell7/text@0.0.27': {}
+  '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/text@0.0.6': {}
 
