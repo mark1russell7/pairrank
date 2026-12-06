@@ -246,8 +246,8 @@ importers:
   packages/desktop:
     dependencies:
       '@mark1russell7/files':
-        specifier: ^0.0.12
-        version: 0.0.12
+        specifier: ^0.0.13
+        version: 0.0.13
       '@mark1russell7/layout-contract':
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
@@ -255,8 +255,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0
       '@mark1russell7/text':
-        specifier: ^0.0.33
-        version: 0.0.33
+        specifier: ^0.0.35
+        version: 0.0.35
       '@pairrank/host':
         specifier: workspace:*
         version: link:../host
@@ -325,8 +325,8 @@ importers:
         specifier: ^0.8.5
         version: 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.33
-        version: 0.0.33
+        specifier: ^0.0.35
+        version: 0.0.35
       '@mark1russell7/vex':
         specifier: ^0.18.0
         version: 0.18.0
@@ -513,8 +513,8 @@ importers:
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.33
-        version: 0.0.33
+        specifier: ^0.0.35
+        version: 0.0.35
       '@pairrank/input':
         specifier: workspace:*
         version: link:../input
@@ -541,8 +541,8 @@ importers:
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.33
-        version: 0.0.33
+        specifier: ^0.0.35
+        version: 0.0.35
       '@pairrank/core':
         specifier: workspace:*
         version: link:../core
@@ -611,8 +611,8 @@ importers:
   packages/web:
     dependencies:
       '@mark1russell7/text':
-        specifier: ^0.0.33
-        version: 0.0.33
+        specifier: ^0.0.35
+        version: 0.0.35
       '@pairrank/host':
         specifier: workspace:*
         version: link:../host
@@ -1013,6 +1013,10 @@ packages:
     resolution: {integrity: sha512-u/aUPKB5CCJNiEskNRLnF004Yf6ykdcQX0SW9lPBPMsb2BcQNUTslKxLMoXrM2GFf65MvAdlNfV34+4IiRM3fg==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/files@0.0.13':
+    resolution: {integrity: sha512-i43ZLUa2jfIqz3FHm89S226usUWvgQ2dw7Vf58oGifLDNOWdOZAJ7H6ULKeYPpZItKJQkLn97RKxfC53QTZw9w==}
+    engines: {node: '>=22'}
+
   '@mark1russell7/files@0.0.2':
     resolution: {integrity: sha512-3oKnBCxZi5ChjRmxP3lMFsWTRZuhHvt8I7ZHIr2UmgPQR5VrY/qJDKF6k9m8IqFq4958m0Z1+8BDa0SqXe/Ymw==}
     engines: {node: '>=22'}
@@ -1161,6 +1165,10 @@ packages:
 
   '@mark1russell7/text@0.0.33':
     resolution: {integrity: sha512-784yCnN1oA7XnqfE1k0ZEiXG+MeYvLgS8nP05nZxMBdYqIgaKkOKC7DrSmYduWIZYKpbeg9aPUN126nQNvSnUg==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.35':
+    resolution: {integrity: sha512-x6vrJCnxFwesvCGyQGyx0V4Wqcv+fJwSPx9578vIBb+BZo6JDJo5zl5vzWWC0O92lWN166DMHG8d5MCQS8x9mw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -3679,6 +3687,8 @@ snapshots:
 
   '@mark1russell7/files@0.0.12': {}
 
+  '@mark1russell7/files@0.0.13': {}
+
   '@mark1russell7/files@0.0.2': {}
 
   '@mark1russell7/layout-contract@0.12.1(zod@4.6.7)':
@@ -3782,6 +3792,8 @@ snapshots:
   '@mark1russell7/text@0.0.13': {}
 
   '@mark1russell7/text@0.0.33': {}
+
+  '@mark1russell7/text@0.0.35': {}
 
   '@mark1russell7/text@0.0.6': {}
 
