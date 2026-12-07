@@ -253,7 +253,7 @@ importers:
         version: 0.12.1(zod@4.6.7)
       '@mark1russell7/sqlite':
         specifier: ^0.8.0
-        version: 0.8.0
+        version: 0.8.1(@opentelemetry/api@1.10.0)
       '@mark1russell7/text':
         specifier: ^0.0.37
         version: 0.0.37
@@ -480,7 +480,7 @@ importers:
     dependencies:
       '@mark1russell7/sqlite':
         specifier: ^0.8.0
-        version: 0.8.0
+        version: 0.8.1(@opentelemetry/api@1.10.0)
       '@pairrank/core':
         specifier: workspace:*
         version: link:../core
@@ -1137,9 +1137,14 @@ packages:
     resolution: {integrity: sha512-LANgtuaGCvL1VGbU61F51sgd3ytmqrgMN3pSihPs5EdD1xq93te7rPllmyPV9mH7QetUabHlcVVUZsf+Ju98cA==}
     engines: {node: '>=22.13'}
 
-  '@mark1russell7/sqlite@0.8.0':
-    resolution: {integrity: sha512-eHJFsiUpHqSaPHD98kiip4TwihECpoih5nhHPGc9HiuB1HJz7VQ17UC+IdzVj2C1RHT6ewRG7FHAJAPpv0zzGQ==}
+  '@mark1russell7/sqlite@0.8.1':
+    resolution: {integrity: sha512-hEAIwzhLMehBnxGoCUV17sDGc75aBmP4E3ciY7jAFQr4CpKkddqnl/IfgFug83kcbpvUDMt3v8eHFrfnTPYjiw==}
     engines: {node: '>=22.13'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.9.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
 
   '@mark1russell7/ste-lint@0.12.0':
     resolution: {integrity: sha512-zeD3SmwOtjOyM3BEfL2h1ltyU4BkYcZ4YoFgciHf/CgChaoCO74uUIjho3YKBC4agWrqiuQwrv91AvL3LeKu3g==}
@@ -3763,7 +3768,9 @@ snapshots:
 
   '@mark1russell7/sqlite@0.3.12': {}
 
-  '@mark1russell7/sqlite@0.8.0': {}
+  '@mark1russell7/sqlite@0.8.1(@opentelemetry/api@1.10.0)':
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
 
   '@mark1russell7/ste-lint@0.12.0':
     dependencies:
