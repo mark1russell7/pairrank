@@ -255,8 +255,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0
       '@mark1russell7/text':
-        specifier: ^0.0.35
-        version: 0.0.35
+        specifier: ^0.0.36
+        version: 0.0.36
       '@pairrank/host':
         specifier: workspace:*
         version: link:../host
@@ -325,8 +325,8 @@ importers:
         specifier: ^0.8.5
         version: 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.35
-        version: 0.0.35
+        specifier: ^0.0.36
+        version: 0.0.36
       '@mark1russell7/vex':
         specifier: ^0.18.0
         version: 0.18.0
@@ -513,8 +513,8 @@ importers:
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.35
-        version: 0.0.35
+        specifier: ^0.0.36
+        version: 0.0.36
       '@pairrank/input':
         specifier: workspace:*
         version: link:../input
@@ -541,8 +541,8 @@ importers:
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
       '@mark1russell7/text':
-        specifier: ^0.0.35
-        version: 0.0.35
+        specifier: ^0.0.36
+        version: 0.0.36
       '@pairrank/core':
         specifier: workspace:*
         version: link:../core
@@ -611,8 +611,8 @@ importers:
   packages/web:
     dependencies:
       '@mark1russell7/text':
-        specifier: ^0.0.35
-        version: 0.0.35
+        specifier: ^0.0.36
+        version: 0.0.36
       '@pairrank/host':
         specifier: workspace:*
         version: link:../host
@@ -1161,6 +1161,10 @@ packages:
 
   '@mark1russell7/text@0.0.35':
     resolution: {integrity: sha512-x6vrJCnxFwesvCGyQGyx0V4Wqcv+fJwSPx9578vIBb+BZo6JDJo5zl5vzWWC0O92lWN166DMHG8d5MCQS8x9mw==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.36':
+    resolution: {integrity: sha512-sbIsh2yR80momNH4/fxqo2aY/RuhpanAdxKhSffEABAmtEyM55dJH/CHanL/up/kMFWiZFa+zEZg6zY+DBiI+Q==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -3782,6 +3786,8 @@ snapshots:
   '@mark1russell7/text@0.0.13': {}
 
   '@mark1russell7/text@0.0.35': {}
+
+  '@mark1russell7/text@0.0.36': {}
 
   '@mark1russell7/text@0.0.6': {}
 

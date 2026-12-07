@@ -30,7 +30,7 @@
     "@mark1russell7/files": "^0.0.13",
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/sqlite": "^0.8.0",
-    "@mark1russell7/text": "^0.0.35",
+    "@mark1russell7/text": "^0.0.36",
     "@pairrank/host": "workspace:*",
     "@pairrank/input": "workspace:*",
     "@pairrank/store": "workspace:*",
