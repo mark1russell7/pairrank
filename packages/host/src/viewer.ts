@@ -1,14 +1,15 @@
 /**
  * The viewer of pairrank: the sites that agree with a tag query, in the order of a score. Two Vex programs make the
  * calculation at each site. The filter program reads the tags of the site. The score program gives the mean of the
- * ratings of the site in a set of ladders, and the standard error of that mean. The mix program loosens an order of the
- * ratings with a Gumbel draw for each site (the Gumbel-max method).
+ * ratings of the site in a set of ladders, and the standard error of that mean. The mix program gives a log-weight to
+ * each site, and `plackettLuceOrder` of `@mark1russell7/rigor-generators` loosens the order of the ratings with these weights.
  */
-import { random } from "@mark1russell7/rigor-generators";
+import { plackettLuceOrder } from "@mark1russell7/rigor-generators";
 import { type Expr, type Space, app, axes, each, evaluate, let_, lit, ref, space, v } from "@mark1russell7/vex";
 import { BoolDomain, JsonDomain, NumDomain, TextDomain } from "@mark1russell7/vex-domains";
 import { type Site, type State, type TagQuery, scopeKey, tagsOfQuery } from "@pairrank/core";
 import { type LadderOptions, ladderOf } from "@pairrank/ratings";
+import type { LadderSource } from "./ladders.ts";
 import type { ViewerInput, ViewerMix, ViewerResult, ViewerRow } from "./views.ts";
 
 /** The record of one site in the space of the filter program: for each tag of the query, `true` when the site has the tag. */
@@ -60,18 +61,19 @@ export const SCORE_PROGRAMS: Readonly<Record<"score" | "se" | "ladders", Expr>> 
 /** The record of one site with a score in the space of the mix program. */
 interface MixRecord {
   readonly score: number;
-  /** A Gumbel draw with the scale 1. */
-  readonly noise: number;
 }
 
 /**
- * The program of the key of the mix, at a site with a score. It reads the variable `temperature`. A difference of 400
- * in the ratings is a factor of 10 in the strength of Bradley-Terry. Thus `score * ln(10) / 400` is the log of the strength.
+ * The program of the log-weight of the mix, at a site with a score. It reads the variables `top` and `temperature`. A
+ * difference of 400 in the ratings is a factor of 10 in the strength of Bradley-Terry. Thus `score * ln(10) / 400` is
+ * the log of the strength. The program subtracts the highest score `top`, so each log-weight is 0 or less. Thus a low
+ * temperature gives minus infinity, not plus infinity.
  *
- * Sort by the key, from the highest. The chance that a site comes first is then in proportion to its strength to the
- * power `1 / temperature`. Each next place follows the same law over the sites that are left (Plackett-Luce).
+ * `plackettLuceOrder` adds a Gumbel draw to each log-weight, and sorts by the sums. The chance that a site comes first
+ * is then in proportion to its strength to the power `1 / temperature`. Each next place follows the same law over the
+ * sites that are left (Plackett-Luce).
  */
-export const MIX_PROGRAM: Expr = app("add", app("divide", app("multiply", ref("score"), lit(Math.LN10 / 400)), v("temperature")), ref("noise"));
+export const MIX_PROGRAM: Expr = app("divide", app("multiply", app("subtract", ref("score"), v("top")), lit(Math.LN10 / 400)), v("temperature"));
 
 /** The highest temperature of a mix. At this temperature, the chances of two sites with a rating difference of 400 have the ratio 1.023. */
 export const MAX_TEMPERATURE = 100;
@@ -82,17 +84,16 @@ export const MAX_TEMPERATURE = 100;
  */
 function mixed(rows: readonly ViewerRow[], mix: ViewerMix): ViewerRow[] {
   const records: Record<string, MixRecord> = {};
-  for (const row of rows) records[row.site] = { score: row.score as number, noise: random(mix.seed).fork(row.site).gumbel() };
+  for (const row of rows) records[row.site] = { score: row.score as number };
   const at = space.record(records);
-  const keys = new Map(
+  const top = rows.reduce((highest, row) => Math.max(highest, row.score as number), Number.NEGATIVE_INFINITY);
+  const logWeights = new Map(
     rows.map((row) => {
-      const result = evaluate(MIX_PROGRAM, { space: at, origin: row.site, domains: DOMAINS, vars: { temperature: mix.temperature } });
+      const result = evaluate(MIX_PROGRAM, { space: at, origin: row.site, domains: DOMAINS, vars: { top, temperature: mix.temperature } });
       return [row.site, result.ok && typeof result.value === "number" ? result.value : Number.NEGATIVE_INFINITY];
     }),
   );
-  const keyOf = (row: ViewerRow): number => keys.get(row.site) ?? Number.NEGATIVE_INFINITY;
-  // A comparison of two equal keys gives 0, also for two keys of minus infinity
-  return [...rows].sort((x, y) => (keyOf(x) === keyOf(y) ? 0 : keyOf(y) > keyOf(x) ? 1 : -1));
+  return plackettLuceOrder(mix.seed, rows, (row) => logWeights.get(row.site) ?? Number.NEGATIVE_INFINITY, (row) => row.site);
 }
 
 const valueOf = (expr: Expr, at: Space<string, SiteRecord>, origin: string, scopes: readonly string[]): unknown => {
@@ -115,13 +116,13 @@ export function sitesOfQuery(state: State, query: TagQuery): Site[] {
   });
 }
 
-/** This function gives the sites of the viewer. A hidden site is not in the viewer. */
-export function viewerOf(state: State, input: ViewerInput, options: LadderOptions = {}): ViewerResult {
+/** This function gives the sites of the viewer. A hidden site is not in the viewer. `source` gives the ladders. */
+export function viewerOf(state: State, input: ViewerInput, options: LadderOptions = {}, source: LadderSource = ladderOf): ViewerResult {
   const shown = [...state.sites.values()].filter((site) => !site.hidden).length;
   const sites = sitesOfQuery(state, input.query);
   const scopes = input.order.kind === "rating" ? input.order.scopes : [];
   const keys = scopes.map(scopeKey);
-  const ladders = scopes.map((scope) => new Map(ladderOf(state, scope, options).ratings.map((rating) => [rating.site, rating])));
+  const ladders = scopes.map((scope) => new Map(source(state, scope, options).ratings.map((rating) => [rating.site, rating])));
 
   const records: Record<string, SiteRecord> = {};
   for (const site of sites) {

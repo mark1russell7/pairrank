@@ -18,16 +18,18 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/rigor-bench": "^0.2.37",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
   "dependencies": {
-    "@mark1russell7/rigor-generators": "^0.1.12",
-    "@mark1russell7/rigor-statistics": "^0.1.27",
+    "@mark1russell7/collections": "^0.12.0",
+    "@mark1russell7/rigor-generators": "^0.1.16",
+    "@mark1russell7/rigor-statistics": "^0.2.1",
     "@mark1russell7/service": "^0.8.5",
-    "@mark1russell7/text": "^0.0.5",
+    "@mark1russell7/text": "^0.0.43",
     "@mark1russell7/vex": "^0.18.0",
     "@mark1russell7/vex-domains": "^0.18.0",
     "@pairrank/core": "workspace:*",
@@ -35,8 +37,9 @@
     "@pairrank/ratings": "workspace:*",
     "@pairrank/store": "workspace:*",
     "@pairrank/surfaces": "workspace:*",
-    "@procedures/client": "^0.55.0",
-    "@procedures/http": "^0.55.0",
+    "@procedures/browser": "^0.55.2",
+    "@procedures/client": "^0.55.2",
+    "@procedures/http": "^0.55.2",
     "zod": "^4.6.7"
   }
 }
