@@ -32,3 +32,9 @@ trustPolicyIgnoreAfter: 10080
 trustPolicyExclude:
   - "@mark1russell7/*"
   - "@procedures/*"
+
+# electron-builder 26 and node-gyp 12 ask for tar 7. Each version of tar 7 has open security advisories, and the fixes
+# are in 8.0.2 and later only. The two packages use only `create` and `extract`, which tar 8 keeps. Take this line out
+# when both ask for tar 8.
+overrides:
+  tar: ^8.0.2
