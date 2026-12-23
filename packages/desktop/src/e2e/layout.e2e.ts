@@ -20,7 +20,7 @@ import { pairrankModule } from "@pairrank/host";
 import { openStore } from "@pairrank/store";
 import { callerOf } from "@procedures/client";
 import electron from "electron";
-import { type Connection, type Target, connect, freePort, say, sleep, targetsOf, until } from "./debug.ts";
+import { type Connection, type Target, connect, debugPortIn, say, sleep, targetsOf, until } from "./debug.ts";
 
 /** The lowest height of a slot, in CSS pixels. A window of 1400 by 900 gives each slot more than this. */
 const MIN_HEIGHT = 200;
@@ -42,15 +42,16 @@ const caller = callerOf(pairrankModule(store, { key: (url) => url }));
 await caller(["pairrank", "import", "apply"], { list: { format: "pairrank.sites", version: 1, source: "e2e", sites: [{ url: `${origin}/a` }, { url: `${origin}/b` }] } });
 store.close();
 
-const debugPort = await freePort();
-const inspectPort = await freePort();
 const main = join(import.meta.dirname, "..", "..", "build", "main", "main.js");
-const app = spawn(electron as unknown as string, [`--inspect=${inspectPort}`, `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(folder, "data")}`, main], {
+const app = spawn(electron as unknown as string, ["--inspect=0", "--remote-debugging-port=0", `--user-data-dir=${join(folder, "data")}`, main], {
   env: { ...process.env, PAIRRANK_STORE: storeFile },
-  stdio: ["ignore", "inherit", "inherit"],
+  stdio: ["ignore", "inherit", "pipe"],
 });
+const debugPort = debugPortIn(app.stderr, "DevTools");
+const inspectPort = debugPortIn(app.stderr, "Debugger");
+app.stderr.pipe(process.stderr);
 
-const targets = (): Promise<Target[]> => targetsOf(debugPort);
+const targets = (): Promise<Target[]> => targetsOf(debugPort());
 
 /** This function examines the slots of the screen: each is shown and tall. It writes the visibility of each page. */
 async function examine(page: Connection, screen: string, count: number, urls: readonly string[]): Promise<void> {
@@ -148,13 +149,7 @@ try {
   await examine(page, "Look", 1, [`${origin}/a`]);
   await click("Duel");
   await examine(page, "Duel", 2, [`${origin}/a`, `${origin}/b`]);
-  const inspector = await until("inspector of the main process", async () => {
-    try {
-      return ((await (await fetch(`http://127.0.0.1:${inspectPort}/json/list`)).json()) as Target[])[0];
-    } catch {
-      return undefined;
-    }
-  });
+  const inspector = await until("inspector of the main process", async () => (await targetsOf(inspectPort()))[0]);
   const main = await connect(inspector);
   await examineZoom(page, main, [`${origin}/a`, `${origin}/b`]);
   main.close();

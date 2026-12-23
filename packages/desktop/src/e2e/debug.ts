@@ -1,9 +1,8 @@
 /**
- * The tools of the checks of the built app. They are a connection to a target of the debug port of Chromium, a wait with
- * a time limit, a free port, and a log. The layout check and the check of the pages use them.
+ * The tools of the checks of the built app. They are a connection to a target of the debug port of Chromium, and the
+ * port of a debug server. They are also a wait with a time limit, and a log. The layout check and the check of the pages use them.
  */
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import type { Readable } from "node:stream";
 
 /** The time limit of each wait, in milliseconds. */
 export const LIMIT_MS = 20_000;
@@ -73,17 +72,30 @@ export async function until<T>(what: string, test: () => Promise<T | undefined>)
   throw new Error(`No ${what} in ${LIMIT_MS} ms.`);
 }
 
-/** This function gives a free port of the loopback address. */
-export async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as AddressInfo;
-  await new Promise((done) => server.close(done));
-  return port;
+/** The first words of the line that a debug server prints: `DevTools` for Chromium, `Debugger` for the inspector of Node. */
+export type DebugServer = "DevTools" | "Debugger";
+
+/**
+ * This function reads the port of a debug server from the error output of its process. The process starts with the port
+ * 0, so the system gives a port that no other process has. The result gives the port, or `undefined` before the server
+ * prints its line, as `DevTools listening on ws://127.0.0.1:41235/devtools/browser/…`.
+ */
+export function debugPortIn(output: Readable, server: DebugServer): () => number | undefined {
+  const line = new RegExp(`^${server} listening on ws://[^/\\s]*:(\\d+)/`, "m");
+  let text = "";
+  let port: number | undefined;
+  output.on("data", (part: Buffer | string) => {
+    if (port !== undefined) return;
+    text += String(part);
+    const found = line.exec(text)?.[1];
+    if (found !== undefined) port = Number(found);
+  });
+  return () => port;
 }
 
-/** This function gives the targets of a debug port, or no targets while the port is not open. */
-export async function targetsOf(port: number): Promise<Target[]> {
+/** This function gives the targets of a debug port, or no targets while the port is not known or not open. */
+export async function targetsOf(port: number | undefined): Promise<Target[]> {
+  if (port === undefined) return [];
   try {
     return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as Target[];
   } catch {

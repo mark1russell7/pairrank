@@ -16,7 +16,7 @@
  */
 import { errorMessage } from "@mark1russell7/text";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -93,15 +93,6 @@ async function until<T>(what: string, test: () => Promise<T | undefined>): Promi
   throw new Error(`No ${what} in ${LIMIT_MS} ms.`);
 }
 
-/** This function gives a free port of the loopback address. */
-async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as AddressInfo;
-  await new Promise((done) => server.close(done));
-  return port;
-}
-
 /** The color of the page `/color`, for the real capture. */
 const COLOR = [0, 128, 255] as const;
 /** The largest difference of a channel of the picture from the color of the page. A JPEG changes the color a little. */
@@ -150,16 +141,21 @@ await client.call(pathToMethod(["pairrank", "import", "apply"]), {
   list: { format: "pairrank.sites", version: 1, source: "e2e", sites: [{ url: `${origin}/a` }, { url: `${origin}/b` }] },
 });
 
-const debugPort = await freePort();
+const profile = join(folder, "chrome");
 const chrome = spawn(
   process.env["CHROME_PATH"] ?? "google-chrome",
-  ["--headless=new", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(folder, "chrome")}`, "--no-first-run", "--window-size=1400,900", `${host}/`],
+  ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--window-size=1400,900", `${host}/`],
   { stdio: ["ignore", "ignore", "inherit"] },
 );
 
+/**
+ * This function gives the targets of Chrome, or no targets while its debug port is not open. The system chooses the port.
+ * Chrome writes it on the first line of the file `DevToolsActivePort` of its profile.
+ */
 const targets = async (): Promise<Target[]> => {
   try {
-    return (await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()) as Target[];
+    const [port] = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n");
+    return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as Target[];
   } catch {
     return [];
   }

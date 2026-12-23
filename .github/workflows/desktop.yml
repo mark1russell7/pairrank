@@ -47,6 +47,7 @@ jobs:
             packages/desktop/**
             packages/ui/**
             .github/workflows/desktop.yml
+            pnpm-lock.yaml
 
   installer:
     needs: changes
