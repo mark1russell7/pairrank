@@ -18,6 +18,19 @@
     "check:api": "api-report check",
     "check:conventions": "conventions check"
   },
+  "conventions": {
+    "rules": {
+      "test-files-run": {
+        "ignore": [
+          "packages/desktop/src/e2e/browse.e2e.ts",
+          "packages/desktop/src/e2e/capture.e2e.ts",
+          "packages/desktop/src/e2e/layout.e2e.ts",
+          "packages/web/src/e2e/browser.e2e.ts"
+        ],
+        "reason": "The script e2e of the two packages starts these checks in CI, with the built app and a real browser."
+      }
+    }
+  },
   "sitePages": {
     "bareErrors": "fail"
   },

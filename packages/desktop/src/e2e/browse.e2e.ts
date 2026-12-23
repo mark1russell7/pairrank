@@ -19,7 +19,7 @@ import { openStore } from "@pairrank/store";
 import { SETTLE_MS } from "@pairrank/surfaces";
 import { callerOf } from "@procedures/client";
 import electron from "electron";
-import { type Connection, connect, freePort, say, sleep, targetsOf, until } from "./debug.ts";
+import { type Connection, connect, debugPortIn, say, sleep, targetsOf, until } from "./debug.ts";
 
 /** The pages of the site. The first page goes to `/a` with a script, and `/a` has a link and a link to a new window. */
 const PAGES: Readonly<Record<string, string>> = {
@@ -44,15 +44,16 @@ const caller = callerOf(pairrankModule(store, { key: (url) => url }));
 await caller(["pairrank", "import", "apply"], { list: { format: "pairrank.sites", version: 1, source: "e2e", sites: [{ url: `${origin}/start` }] } });
 store.close();
 
-const debugPort = await freePort();
 const main = join(import.meta.dirname, "..", "..", "build", "main", "main.js");
-const app = spawn(electron as unknown as string, [`--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(folder, "data")}`, main], {
+const app = spawn(electron as unknown as string, ["--remote-debugging-port=0", `--user-data-dir=${join(folder, "data")}`, main], {
   env: { ...process.env, PAIRRANK_STORE: storeFile },
-  stdio: ["ignore", "inherit", "inherit"],
+  stdio: ["ignore", "inherit", "pipe"],
 });
+const debugPort = debugPortIn(app.stderr, "DevTools");
+app.stderr.pipe(process.stderr);
 
 /** This function gives the addresses of the pages of the sites, in the order of the debug port. */
-const sitePages = async (): Promise<string[]> => (await targetsOf(debugPort)).filter((each) => each.type === "page" && each.url.startsWith(origin)).map((each) => each.url);
+const sitePages = async (): Promise<string[]> => (await targetsOf(debugPort())).filter((each) => each.type === "page" && each.url.startsWith(origin)).map((each) => each.url);
 
 /** This function waits until the pages of the sites are the pages of the addresses, in any order. */
 async function pagesAre(paths: readonly string[]): Promise<void> {
@@ -85,7 +86,7 @@ async function press(page: Connection, selector: string): Promise<void> {
 
 /** This function connects to the page `/a` of the site. */
 async function siteA(): Promise<Connection> {
-  const target = await until("page of the site", async () => (await targetsOf(debugPort)).find((each) => each.type === "page" && each.url === `${origin}/a`));
+  const target = await until("page of the site", async () => (await targetsOf(debugPort())).find((each) => each.type === "page" && each.url === `${origin}/a`));
   return connect(target);
 }
 
@@ -139,7 +140,7 @@ const text = (selector: string): string => `document.querySelector(${JSON.string
 
 let code = 1;
 try {
-  const target = await until("page of the app", async () => (await targetsOf(debugPort)).find((each) => each.url.startsWith("app://page")));
+  const target = await until("page of the app", async () => (await targetsOf(debugPort())).find((each) => each.url.startsWith("app://page")));
   const page = await connect(target);
   await until("button Look", () =>
     page.evaluate<true | undefined>(`(() => { const b = Array.from(document.querySelectorAll('nav button')).find((b) => b.textContent.trim() === "Look" && !b.disabled); b?.click(); return b ? true : undefined; })()`),
