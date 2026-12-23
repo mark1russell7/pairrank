@@ -41,7 +41,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        uses: mark1russell7/template/.github/actions/changes@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
           paths: |
             packages/desktop/**
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -75,7 +75,7 @@ jobs:
             ~/AppData/Local/electron-builder/Cache
           key: desktop-installer-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: desktop-installer-${{ runner.os }}-
-      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
       # The tests of the move of the log use SQLite files and a rename, so they also run on the system of the installer.
       - name: The tests of the desktop package on Windows
         run: pnpm --filter @pairrank/desktop test
@@ -173,7 +173,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
           needs: ${{ toJSON(needs) }}
           allow-skip: release
