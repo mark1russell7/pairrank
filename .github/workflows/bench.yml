@@ -123,4 +123,5 @@ jobs:
     steps:
       - uses: mark1russell7/template/.github/actions/gate-summary@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
+          gate: speed
           needs: ${{ toJSON(needs) }}
