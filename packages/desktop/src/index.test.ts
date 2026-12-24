@@ -160,11 +160,12 @@ describe("the views of the sites", () => {
 
   it("let the redirects of the first load go, and then block each navigation of a locked slot", () => {
     const next = "https://a.example/next";
-    expect(navigationOf(next, true, false)).toBe("allow");
-    expect(navigationOf(next, true, true)).toBe("block");
-    expect(navigationOf(next, false, true)).toBe("allow");
+    expect(navigationOf(next, "first-load")).toBe("allow");
+    expect(navigationOf(next, "locked")).toBe("block");
+    expect(navigationOf(next, "unlocked")).toBe("allow");
+    expect(navigationOf(next, "first-load-unlocked")).toBe("allow");
     // A target that is not a web address is refused, locked or not
-    for (const [locked, armed] of [[true, true], [false, false]] as const) expect(navigationOf("file:///C:/secret.txt", locked, armed)).toBe("refuse");
+    for (const lock of ["locked", "first-load", "unlocked", "first-load-unlocked"] as const) expect(navigationOf("file:///C:/secret.txt", lock), lock).toBe("refuse");
   });
 
   it("arm the lock at a press of the person, and not at a move or a scroll", () => {
