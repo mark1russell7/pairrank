@@ -8,6 +8,7 @@
  */
 export * from "./fallback.ts";
 export * from "./iframe.ts";
+export * from "./lock.ts";
 export * from "./memory.ts";
 export * from "./picture.ts";
 export * from "./remote.ts";

@@ -7,7 +7,7 @@
 import { join, normalize } from "node:path";
 import { isInside } from "@mark1russell7/files";
 import { type Rect, type SizedRect, scaleRect, snapRect, toSizedRect } from "@mark1russell7/layout-contract";
-import type { FailReason } from "@pairrank/surfaces";
+import { type FailReason, type LockState, lockStops } from "@pairrank/surfaces";
 import type { BrowserWindowConstructorOptions, WebPreferences } from "electron";
 
 export * from "./constants.ts";
@@ -190,22 +190,21 @@ export const MAX_TABS = 8;
  */
 export type NavigationDecision = "allow" | "refuse" | "block";
 
-/** The inputs that arm the lock at once. Each is a press of a key, a mouse button, a finger or a pen. */
+/** The inputs that end the first load of a tab at once, so its lock holds. Each is a press of a key, a mouse button, a finger or a pen. */
 const ARMING_INPUTS: ReadonlySet<string> = new Set(["mouseDown", "rawKeyDown", "keyDown", "touchStart", "gestureTapDown", "pointerDown"]);
 
-/** This function tells if an input event of a view arms the lock of its tab. A move or a scroll does not arm it. */
+/** This function tells if an input event of a view is a press, which arms the lock of its tab. A move or a scroll does not. */
 export function armsLock(type: string): boolean {
   return ARMING_INPUTS.has(type);
 }
 
 /**
- * This function decides a navigation that a site starts in its view: a click, a script or a form. A tab that is still
- * in its first load is not armed, so the redirects of that load go on. After the first load, a locked slot blocks each
- * navigation to another page.
+ * This function decides a navigation that a site starts in its view: a click, a script or a form. The state of the lock
+ * of the tab decides for each web address (`SITE_LOCK` of `@pairrank/surfaces`).
  */
-export function navigationOf(target: string, locked: boolean, armed: boolean): NavigationDecision {
+export function navigationOf(target: string, lock: LockState): NavigationDecision {
   if (!allowsSiteNavigation(target)) return "refuse";
-  return locked && armed ? "block" : "allow";
+  return lockStops(lock, "navigate") ? "block" : "allow";
 }
 
 /**
