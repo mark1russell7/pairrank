@@ -7,6 +7,7 @@
  *
  * @packageDocumentation
  */
+import { mean as meanOf, sd } from "@mark1russell7/rigor-statistics";
 import { type DuelResult, RULES, type RuleName, TARGET_TAU, duel } from "./duel.ts";
 
 /** One gated case: a rule at a count of sites, and the largest mean count of picks. */
@@ -35,13 +36,18 @@ export function play(rule: RuleName, sites: number, seeds: number): DuelResult[]
   return Array.from({ length: seeds }, (_, i) => duel({ sites, seed: i + 1, rule }));
 }
 
+/** This function gives the logarithm of the picks of each duel. A duel that stopped at its cap counts as the cap. */
+function logPicks(results: readonly DuelResult[]): number[] {
+  return results.map((result) => Math.log(result.picks ?? result.cap));
+}
+
 /**
  * This function gives the geometric mean of the picks of the duels. A duel that stopped at its cap counts as the cap.
  * One slow seed has less weight in this mean than in the arithmetic mean.
  */
 export function meanPicks(results: readonly DuelResult[]): number {
   if (results.length === 0) throw new RangeError("meanPicks: the mean needs one duel or more.");
-  return Math.exp(results.reduce((sum, result) => sum + Math.log(result.picks ?? result.cap), 0) / results.length);
+  return Math.exp(meanOf(logPicks(results)));
 }
 
 /** This function gives the reason that the duels fail the gate, or `undefined` when they pass. */
@@ -52,13 +58,6 @@ export function gateProblem(gate: PairGate, results: readonly DuelResult[]): str
   return `At ${String(gate.sites)} sites, the duel needs ${mean.toFixed(1)} picks to find the order. The limit is ${String(gate.limit)}.`;
 }
 
-/** This function gives the mean and the standard error of a list of numbers. */
-function meanAndError(values: readonly number[]): { readonly mean: number; readonly error: number } {
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1);
-  return { mean, error: Math.sqrt(variance / values.length) };
-}
-
 /**
  * This function gives the report of the duels of one count of sites, in Markdown. The column of the ratio compares each
  * rule with the first rule, for the same seeds. Its interval is 2 standard errors on each side.
@@ -66,8 +65,7 @@ function meanAndError(values: readonly number[]): { readonly mean: number; reado
 export function pairReport(sites: number, played: ReadonlyMap<RuleName, readonly DuelResult[]>): string {
   const [first] = played.values();
   if (first === undefined || first.length < 2) throw new RangeError("pairReport: the report needs a rule with two duels or more.");
-  const logs = (results: readonly DuelResult[]): number[] => results.map((result) => Math.log(result.picks ?? result.cap));
-  const base = logs(first);
+  const base = logPicks(first);
   const lines = [
     `Each duel has ${String(sites)} sites. It ends when the Kendall tau of the ladder and the taste is ${String(TARGET_TAU)}.`,
     "",
@@ -75,7 +73,9 @@ export function pairReport(sites: number, played: ReadonlyMap<RuleName, readonly
     "| --- | ---: | ---: | --- | ---: | --- |",
   ];
   for (const [rule, results] of played) {
-    const { mean, error } = meanAndError(logs(results).map((value, i) => value - base[i]!));
+    const differences = logPicks(results).map((value, i) => value - base[i]!);
+    const mean = meanOf(differences);
+    const error = sd(differences) / Math.sqrt(differences.length);
     const ratio = results === first ? "1" : `${Math.exp(mean).toFixed(2)} [${Math.exp(mean - 2 * error).toFixed(2)}, ${Math.exp(mean + 2 * error).toFixed(2)}]`;
     const capped = results.filter((result) => result.picks === null).length;
     lines.push(`| ${rule} | ${String(results.length)} | ${meanPicks(results).toFixed(1)} | ${ratio} | ${String(capped)} | ${RULES[rule].describe} |`);

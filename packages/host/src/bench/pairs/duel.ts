@@ -38,8 +38,8 @@ export const SKIP_SHARE = 0.03;
 export const APP_RECENT = 20;
 
 /**
- * The agreement that ends a duel: the Kendall tau of the ladder and the taste. A tau of 0.8 puts 9 of 10 pairs of
- * sites in the order of the taste, because the share of the pairs in order is `(1 + tau) / 2`.
+ * The agreement that ends a duel: the Kendall tau of the ladder and the taste. The share of
+ * the pairs in the order of the taste is `(1 + tau) / 2`. Thus a tau of 0.8 has 9 of 10 pairs in that order.
  */
 export const TARGET_TAU = 0.8;
 

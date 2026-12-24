@@ -50,17 +50,17 @@ pairrank is a desktop app. It shows websites one at a time for tags. It also sho
 | R28 | A harder desktop app | done |  | The app refuses each download. Only a development run reads `PAGE_URL`. A still picture refuses the addresses of this computer and of the local network. |
 | R29 | The model on the screen | done | R5 | On the Sites screen, an order by the ratings has a choice of the model. The default `best` uses the model with the lowest log-loss on the last picks of each ladder. The screen shows the log-loss of each model. |
 | R30 | A cache of the ladders | done | R5 | The host keeps each ladder and each model test in an LRU cache of `@mark1russell7/collections`. A new event clears the cache, so a request between two events does not fit the picks again. |
-| R31 | A bench of the pair choice | later | R14 | Simulated tastes measure the picks that each rule of the pairs uses to find the order. CI holds the best rule. The bench also sets `PAIR_FULL_SEARCH` of `@mark1russell7/rigor-statistics`. Above 200 sites, the ladder uses the sparse fit, with approximate standard errors. The bench compares its pairs to the pairs of the dense fit. |
-| R32 | Scale targets and a speed gate | active | R30, R35 | The section "Scale targets" gives the targets for each power of ten of sites and picks. The workflow `bench.yml` measures them with `@mark1russell7/rigor-bench`. After 5 CI runs, the gate locks each rung that holds. |
-| R33 | More tests | active | R26, R27 | The coverage of each package counts each source file, and CI holds a threshold for each measure. Unit tests of the views and the captures use a fake `WebContents`. Property tests with `@mark1russell7/rigor-testkit` come next. |
+| R31 | A bench of the pair choice | done | R14 | Simulated tastes measure the picks that each rule of the pairs uses to find the order. A test holds the rule of the app at 20 sites, over 200 duels. The section "The pair bench" gives the results. |
+| R32 | Scale targets and a speed gate | active | R30, R35 | The section "Scale targets" gives the targets for each power of ten of sites and picks. The workflow `bench.yml` measures them with `@mark1russell7/rigor-bench`. The gate locks each rung that holds in 5 runs on `main`. The workflow starts on a pull request or by hand, so the 5 runs on `main` need a start by hand. |
+| R33 | More tests | done | R26, R27 | The coverage of each package counts each source file, and CI holds a threshold for each measure. Unit tests of the views and the captures use a fake `WebContents`. Property tests with seeds of `@mark1russell7/rigor-generators` check the log and the import. |
 | R34 | An installer and updates | active |  | An installer for Windows, and updates from GitHub Releases. Without a signing certificate, Windows shows a warning at the install. The workflow `desktop.yml` builds an NSIS installer for one user, installs it and starts the installed app with `--smoke`. A run by hand on `main` makes the release `desktop-v<version>`. `electron-updater` downloads a new release and installs it when the app closes. Each run mode uses one folder of data, and the log of an earlier development run moves into it once. The item is done when a real release installs and updates. |
 | R35 | The ranking engine in rigor-statistics | done | R1 | The ladders, the choice of the model and the choice of the pair use `fitRatings`, `selectRatingModel` and `choosePair` of `@mark1russell7/rigor-statistics`. |
 | R36 | A random order in rigor-generators | done | R17 | The mix of the viewer uses `plackettLuceOrder` of `@mark1russell7/rigor-generators`, with a log-weight from a Vex program for each site. |
 | R37 | Still pictures as bytes | done | R22 | `renderScreenshotBytes` of `@procedures/browser` 0.55.2 gives a screenshot as bytes. The browser host writes no temporary file. |
 | R38 | Word forms in text | done |  | `@mark1russell7/text` 0.0.5 gives the count of a noun ("1 site", "2 sites"), the word search and the text of an error. The app deletes its copies and their TEMP note. |
-| R39 | One rule for the lock | later | R23 | The lock and its quiet time become one state machine as data, with `@mark1russell7/algebra`. The `iframe` surface and the desktop views use it. |
-| R40 | Homes for three general parts | active |  | The bookmark reader and `isLocalName` come from `@procedures/browser` and `@procedures/http` 0.55.2, and the app deleted its copies. The event log comes from `@mark1russell7/sqlite` 0.3.2, and the app deleted its copy. The safety rules of an Electron window go to `@mark1russell7/desktop`. That package waits for its first publish. |
-| R41 | Captures stay off the local network | later |  | The capture filters each request, also each redirect and subresource, by its resolved address. Thus DNS rebinding cannot reach a local address. |
+| R39 | One rule for the lock | done | R23 | The lock and its quiet time are one state machine as data, with `@mark1russell7/algebra`. The machine is in `packages/surfaces/src/lock.ts`. The `iframe` surface and the desktop views use it. |
+| R40 | Homes for three general parts | active |  | The bookmark reader and `isLocalName` come from `@procedures/browser` and `@procedures/http`, and the app deleted its copies. The event log comes from `@mark1russell7/sqlite`, and the app deleted its copy. The safety rules of an Electron window go to `@mark1russell7/desktop`. That package is on npm, and the app does not use it yet. |
+| R41 | Captures stay off the local network | later |  | The capture filters each request, also each redirect and subresource, by its resolved address. Thus DNS rebinding cannot reach a local address. The policy is in `@procedures/http` and `@procedures/browser` 0.69.8 or later. The app has 0.55.2, which does not have it. |
 | R42 | The 10,000-site rung holds | later | R32 | At 10,000 sites, a duel step takes 1.1 s and the Sites screen takes 2.1 s. Each pick clears the cache of the ladders, so the next pair needs a new fit over all picks. A fit that starts from the last ratings, or a pair from the last ratings, can make the rung hold. |
 | B1 | Sites load, then disappear | done | | The screen of each site had no height, so the app hid the view after each load. A layout check in CI holds the fix. |
 | B2 | A race in the duel tests | done | | The tests read the slots before React gave them their sites. The tests wait for the pair that the screen names. A slow run of the tests holds the fix. |
@@ -100,3 +100,23 @@ The first CI run (#77) gives these medians, in milliseconds. The A/A medians dif
 | 10,000 sites | 515 | 1,116 (beyond) | 2,110 (beyond) |
 
 The 100-site and 1,000-site rungs hold. R42 makes the 10,000-site rung hold.
+
+## The pair bench
+
+The bench is in `packages/host/src/bench/pairs`. A simulated person has a hidden taste over a list of sites. A rule shows two sites, and the person picks one. The duel ends when 9 of 10 pairs of sites are in the order of the taste.
+
+The bench counts picks, not time, so a seed gives the same count again. The table gives the geometric mean of the picks. The range is 2 standard errors on each side of the ratio to the rule of the app.
+
+| Sites | Duels | Rule of the app | Other rule | Picks of the other rule | Ratio |
+| --- | --- | --- | --- | --- | --- |
+| 20 | 200 | 213.6 | random pairs | 271.9 | 1.27 (1.15 to 1.41) |
+| 20 | 200 | 213.6 | 8 candidates | 209.5 | 0.98 (0.89 to 1.08) |
+| 50 | 48 | 809.6 | random pairs | 960.5 | 1.19 (1.05 to 1.34) |
+| 50 | 48 | 809.6 | 64 candidates | 748.4 | 0.92 (0.82 to 1.04) |
+
+- **The rule of the app stays.** It needs fewer picks than random pairs, and no other rule in the table is clearly better.
+- **The gate:** the test `gate.test.ts` fails when the mean at 20 sites is above 242 picks. Random pairs fail it.
+- **The full search:** at 8 and 12 sites, the duel needs the same picks with and without it, within the noise. Its value is that no recent pair comes again. Thus the bench gives no reason to change `PAIR_FULL_SEARCH`.
+- **The sparse fit:** at 300 sites, 27 of 30 choices are the pair of the dense fit. The other choices keep 98.7% or more of the information.
+
+To compare the rules again, start `node packages/host/src/bench/pairs/run.ts --sites 20 --seeds 50`.
