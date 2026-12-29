@@ -46,5 +46,7 @@ The command builds the page to `build/page/`, and then starts the host. Open the
 - The option `pictures` of `webHost` gives the capture. The caller makes the pool and stops it. The tests and the browser check give a fake capture.
 - `headlessCapture` gets the bytes of each picture from the render, and writes no file. The render is an option, so the tests start no browser.
 - `src/main.ts` gives `headlessCapture` with the render `renderScreenshotBytes` of `@procedures/browser`. At most `MAX_CAPTURES` captures operate. The pool stops when the host stops.
+- `publicCapture` gives a host policy to each capture. The render sends each request of its browser through the policy proxy of `@procedures/http`.
+- Thus a page, a redirect or a part of a page cannot reach this computer or the local network. A refused request gives no picture, and the slot names the host.
 - The capture needs Chrome, Chromium or Edge on the computer. With no browser, the slot of a refused site tells the failure of the capture.
 - At its end, the browser check takes a real picture of a local page of one color, and examines the color of the picture.

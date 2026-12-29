@@ -6,7 +6,7 @@ import { errorMessage } from "@mark1russell7/text";
 import type { CaptureResult } from "@pairrank/surfaces";
 import { BrowserWindow, type NativeImage } from "electron";
 import { CAPTURE_FRAME_RATE, allowsSiteNavigation, captureWindowOptions, failureOf } from "./index.ts";
-import type { StoppableCapture } from "@pairrank/host/pictures";
+import type { WindowCapture } from "./capture-session.ts";
 
 /** The options of `electronCapture`. */
 export interface ElectronCaptureOptions {
@@ -21,12 +21,14 @@ export interface ElectronCaptureOptions {
 /**
  * This function gives a capture of a site in a window off the screen. The window has no sound, and it opens no other
  * window. It goes only to `http` and `https` addresses. The capture closes the window when it ends, also after a
- * failure or a stop.
+ * failure or a stop. `policyCapture` gives the session of the window.
+ *
+ * The policy proxy answers 502 for a site with no answer. That page is not a picture of the site, so the capture fails.
  */
-export function electronCapture({ timeoutMs, paintDelayMs, quality }: ElectronCaptureOptions): StoppableCapture {
-  return (url, size, signal) =>
+export function electronCapture({ timeoutMs, paintDelayMs, quality }: ElectronCaptureOptions): WindowCapture {
+  return (url, size, signal, partition) =>
     new Promise<CaptureResult>((resolve) => {
-      const window = new BrowserWindow(captureWindowOptions(size));
+      const window = new BrowserWindow(captureWindowOptions(size, partition));
       const contents = window.webContents;
       let painted: NativeImage | undefined;
       let frames = 0;
@@ -62,6 +64,8 @@ export function electronCapture({ timeoutMs, paintDelayMs, quality }: ElectronCa
         }
       };
 
+      // WebRTC then sends nothing around the proxy of the session
+      contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
       contents.setAudioMuted(true);
       contents.setFrameRate(CAPTURE_FRAME_RATE);
       contents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -75,6 +79,9 @@ export function electronCapture({ timeoutMs, paintDelayMs, quality }: ElectronCa
       contents.on("did-fail-load", (_event, code, text, _url, mainFrame) => {
         const reason = failureOf(code);
         if (mainFrame && reason !== undefined) end({ ok: false, reason, detail: `${text} (${code})` });
+      });
+      contents.on("did-navigate", (_event, _url, status) => {
+        if (status === 502) end({ ok: false, reason: "network", detail: "The site gave no answer (502)." });
       });
       contents.on("render-process-gone", (_event, details) => end({ ok: false, reason: "crashed", detail: details.reason }));
       contents.on("did-finish-load", () => {

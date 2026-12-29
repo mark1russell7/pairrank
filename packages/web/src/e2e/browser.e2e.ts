@@ -10,6 +10,8 @@
  *   frame stays on its new page (R23).
  * - At the end, the capture of `src/main.ts` takes a real picture of a local page of one color. The page of the host
  *   draws the picture on a canvas, and the check reads the color at its center (R22).
+ * - The same capture loads pages that ask for a server of this computer. They use a redirect, a part of the page and a
+ *   second DNS answer. No request reaches that server. With the policy off, each one does, so the pages are real.
  *
  * CI starts it with `pnpm --filter @pairrank/web e2e`. The variable `CHROME_PATH` gives the browser. The default is
  * `google-chrome`.
@@ -22,9 +24,10 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fakeProcess } from "@mark1russell7/service/testing";
-import { capturePool } from "@pairrank/host/pictures";
+import { capturePool, publicCapture } from "@pairrank/host/pictures";
+import { POLICY_OFF, captureTrap } from "@pairrank/host/testing";
 import { openStore } from "@pairrank/store";
-import { SETTLE_MS } from "@pairrank/surfaces";
+import { type CaptureResult, SETTLE_MS } from "@pairrank/surfaces";
 import { renderScreenshotBytes } from "@procedures/browser";
 import { Client, HttpTransport, pathToMethod } from "@procedures/client";
 import { createHostFetch } from "@procedures/http";
@@ -93,7 +96,7 @@ async function until<T>(what: string, test: () => Promise<T | undefined>): Promi
   throw new Error(`No ${what} in ${LIMIT_MS} ms.`);
 }
 
-/** The color of the page `/color`, for the real capture. */
+/** The color of the public page of the trap, for the real capture. */
 const COLOR = [0, 128, 255] as const;
 /** The largest difference of a channel of the picture from the color of the page. A JPEG changes the color a little. */
 const MAX_COLOR_ERROR = 12;
@@ -102,11 +105,6 @@ const MAX_COLOR_ERROR = 12;
 const requests: string[] = [];
 const sites = createServer((request, response) => {
   requests.push(request.url ?? "");
-  if (request.url === "/color") {
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(`<!doctype html><title>Color</title><body style="margin:0;background:rgb(${COLOR.join(",")})"></body>`);
-    return;
-  }
   const refuses = request.url === "/b";
   response.writeHead(200, { "content-type": "text/html; charset=utf-8", ...(refuses ? { "x-frame-options": "DENY" } : {}) });
   response.end(`<!doctype html><title>Site ${refuses ? "B" : "A"}</title><body style="margin:0;background:#cde"><h1>A site</h1></body>`);
@@ -180,14 +178,39 @@ const SEEN = `(() => {
   };
 })()`;
 
+/** The public site and the local server of the real captures. */
+const trap = await captureTrap(`rgb(${COLOR.join(",")})`);
+
+/** This function takes a real capture with the capture of `src/main.ts`. */
+async function realCapture(url: string, allow: readonly string[]): Promise<CaptureResult> {
+  const executable = process.env["CHROME_PATH"];
+  const run = headlessCapture({ render: (request) => renderScreenshotBytes({ ...request, executable }), timeoutMs: LOAD_TIMEOUT_MS });
+  return publicCapture(run, { resolve: trap.resolver(), allow })(url, { w: 640, h: 400 }, new AbortController().signal);
+}
+
 /**
- * This function takes a real picture of the page `/color` with the capture of `src/main.ts`. The page of the host draws
- * the picture on a canvas. Thus the check reads the color at its center with no decoder of its own.
+ * This function captures each page that asks for the local server. With the policy, no connection reaches the server and
+ * the capture names the host. With the policy off, the server gets a connection.
+ */
+async function examinePolicy(): Promise<void> {
+  for (const { name, url } of trap.cases) {
+    const before = trap.reached();
+    const result = await realCapture(url, trap.allow);
+    const reached = trap.reached() - before;
+    say(`Policy: ${name}: ${reached} connections to the local server. ${result.ok ? "The capture gave a picture" : (result.detail ?? "")}`);
+    if (reached > 0) throw new Error(`Policy: ${name} reached the local server.`);
+    if (result.ok || !(result.detail ?? "").includes("which is not public")) throw new Error(`Policy: ${name} gave no clear refusal.`);
+    await realCapture(url, POLICY_OFF);
+    if (trap.reached() === before) throw new Error(`Policy: ${name} does not reach the local server with the policy off, so the case examines nothing.`);
+  }
+}
+
+/**
+ * This function takes a real picture of the public page of the trap. The page of the host draws the picture on a canvas.
+ * Thus the check reads the color at its center with no decoder of its own.
  */
 async function examineCapture(view: Page): Promise<void> {
-  const executable = process.env["CHROME_PATH"];
-  const capture = headlessCapture({ render: (request) => renderScreenshotBytes({ ...request, executable }), timeoutMs: LOAD_TIMEOUT_MS });
-  const result = await capture(`${origin}/color`, { w: 640, h: 400 }, new AbortController().signal);
+  const result = await realCapture(trap.safe, trap.allow);
   if (!result.ok) throw new Error(`Capture: the real capture failed: ${result.reason}, ${result.detail ?? "no detail"}.`);
   const center = await view.evaluate<{ w: number; h: number; rgb: number[] } | string>(`new Promise((done) => {
     const image = new Image();
@@ -294,6 +317,7 @@ try {
   if (captured.length === 0 || captured.some((url) => url !== `${origin}/b`)) throw new Error(`Duel: the capture took ${JSON.stringify(captured)}. It must take only ${origin}/b.`);
   if (duel.frames.some((frame) => frame.src === `${origin}/b`)) throw new Error("Duel: the site that refuses frames has a frame.");
   await examineCapture(view);
+  await examinePolicy();
   view.close();
   say("The browser check passed.");
   code = 0;
@@ -306,6 +330,7 @@ try {
   pictures.stop();
   store.close();
   sites.close();
+  await trap.close();
   await sleep(500);
   rmSync(folder, { recursive: true, force: true });
 }

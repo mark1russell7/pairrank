@@ -15,6 +15,7 @@ import {
   pageFile,
   pageUrlOf,
   refuseDownloads,
+  restrictSession,
   returnsKeys,
   showWhenReady,
   siteViewPreferences,
@@ -221,9 +222,9 @@ describe("the views of the sites", () => {
 
 describe("captureWindowOptions", () => {
   it("renders off the screen, with the size of the capture and the rules of the views of the sites", () => {
-    const options = captureWindowOptions({ w: 1280, h: 800 });
+    const options = captureWindowOptions({ w: 1280, h: 800 }, "captures-1");
     expect(options).toMatchObject({ width: 1280, height: 800, useContentSize: true, show: false, skipTaskbar: true, focusable: false });
-    expect(options.webPreferences).toEqual({ ...siteViewPreferences(), offscreen: true });
+    expect(options.webPreferences).toEqual({ ...siteViewPreferences(), partition: "captures-1", offscreen: true });
   });
 });
 
@@ -240,6 +241,19 @@ describe("pageUrlOf", () => {
     expect(pageUrlOf(false, {})).toBe(PAGE_URL);
     expect(pageUrlOf(false, { PAGE_URL: "" })).toBe(PAGE_URL);
     expect(pageUrlOf(true, {})).toBe(PAGE_URL);
+  });
+});
+
+describe("restrictSession", () => {
+  it("refuses each permission and each download", () => {
+    const events: string[] = [];
+    const answers: boolean[] = [];
+    restrictSession({
+      on: (event) => events.push(event),
+      setPermissionRequestHandler: (handler) => handler(undefined, "media", (granted) => answers.push(granted)),
+      setPermissionCheckHandler: (handler) => answers.push(handler()),
+    });
+    expect([answers, events]).toEqual([[false, false], ["will-download"]]);
   });
 });
 

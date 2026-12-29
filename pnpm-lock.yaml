@@ -281,11 +281,14 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@procedures/client':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
+      '@procedures/http':
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       '@procedures/peer':
-        specifier: ^0.55.2
-        version: 0.55.2(@opentelemetry/api@1.10.0)(ws@8.23.4)
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7))(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       electron-updater:
         specifier: ^6.8.11
         version: 6.8.11(supports-color@7.2.0)
@@ -330,8 +333,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.51
       '@mark1russell7/service':
-        specifier: ^0.8.5
-        version: 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+        specifier: ^0.15.7
+        version: 0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
       '@mark1russell7/text':
         specifier: ^0.0.52
         version: 0.0.52
@@ -357,14 +360,14 @@ importers:
         specifier: workspace:*
         version: link:../surfaces
       '@procedures/browser':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(zod@4.6.7)
       '@procedures/client':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       '@procedures/http':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -394,8 +397,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@procedures/browser':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(zod@4.6.7)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^8.0.0
@@ -567,8 +570,8 @@ importers:
         specifier: workspace:*
         version: link:../surfaces
       '@procedures/browser':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(zod@4.6.7)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -583,8 +586,8 @@ importers:
         specifier: workspace:*
         version: link:../store
       '@procedures/client':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -634,20 +637,20 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@procedures/browser':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(zod@4.6.7)
       '@procedures/client':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       '@procedures/http':
-        specifier: ^0.55.2
-        version: 0.55.2
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       '@procedures/peer':
-        specifier: ^0.55.2
-        version: 0.55.2(@opentelemetry/api@1.10.0)(ws@8.23.4)
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7))(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       '@procedures/server':
-        specifier: ^0.55.2
-        version: 0.55.2(@opentelemetry/api@1.10.0)(ws@8.23.4)
+        specifier: ^0.77.0
+        version: 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7))
       polite-crawler:
         specifier: ^0.8.0
         version: 0.8.8(@mark1russell7/otel-ts@0.16.9)(ws@8.23.4)(zod@4.6.7)
@@ -659,8 +662,8 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0
       '@mark1russell7/service':
-        specifier: ^0.8.5
-        version: 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+        specifier: ^0.15.7
+        version: 0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -982,19 +985,23 @@ packages:
   '@mark1russell7/coeval@0.21.0':
     resolution: {integrity: sha512-eEotEeFBHfPtrLabaYq/f+C38VAjY5bH4T+1mNqT3kHReIAZlgK1/wHhqkAphy6XCzURx8qNnq274WNNNLkkAQ==}
 
-  '@mark1russell7/coeval@0.29.0':
-    resolution: {integrity: sha512-Z+CEqmOKxyGrGwdKTuBQmzb0fHTcPY3gUA9RS2H6GF/mKFPEuIUIkrN65P7NgSMpb2J0owoduFWINh04RxFRkg==}
-
-  '@mark1russell7/collections@0.10.2':
-    resolution: {integrity: sha512-uOqrK6ZYqgbG8DLchTU2FO8DcNeeeLbNAqR8E3YTe/HKK3rk4ZpR0M0GlYG/7ApiWfrFkVhW1rCF6opaeiL16g==}
-    engines: {node: '>=22.12'}
+  '@mark1russell7/coeval@0.38.3':
+    resolution: {integrity: sha512-m81ApYCVR2FPxQ1rdfHYOvLyL+rfgE3HpIVVUfj3pqJKGRTr52MaUQV0jEzLRecNSsM3CRz3v4xI775g0fV6+Q==}
 
   '@mark1russell7/collections@0.11.6':
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
     engines: {node: '>=22.12'}
 
+  '@mark1russell7/collections@0.12.5':
+    resolution: {integrity: sha512-2ppARE+EX+IpgP8/pePW4aALhUIpPhgs1BlyzxCvLl3xtMUghINvlFX6UT5qXdRBn5LxOkPjCxGxFqa7z7dS3A==}
+    engines: {node: '>=22.12'}
+
   '@mark1russell7/collections@0.12.8':
     resolution: {integrity: sha512-A1PXFBmjIjrH72LL6yw0QlzZwCR9lbN6LepsUwYyIf/bHP9QhI8QvRPxMX9RGYj0+6eQKZ2JqFuf2Z8mnRo0Ug==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/collections@0.13.8':
+    resolution: {integrity: sha512-OkAAN9SGCNOZCraMLc7FDOMK+LYqQy184t/NUxxBEDt87b7cJKtUtNQA8nnh/9wyc0YEosCfD1xNRW/T+74ALA==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/conventions@0.69.1':
@@ -1018,10 +1025,6 @@ packages:
 
   '@mark1russell7/files@0.0.16':
     resolution: {integrity: sha512-5jfueYXiVZKzg7TZnGPqB0DWkAf9hOYkztld0ZMUHXGES2Hg1ztYkO8qp8IsJEtgWQqwmf7/3x+JO63ahNd6Mw==}
-    engines: {node: '>=22'}
-
-  '@mark1russell7/files@0.0.2':
-    resolution: {integrity: sha512-3oKnBCxZi5ChjRmxP3lMFsWTRZuhHvt8I7ZHIr2UmgPQR5VrY/qJDKF6k9m8IqFq4958m0Z1+8BDa0SqXe/Ymw==}
     engines: {node: '>=22'}
 
   '@mark1russell7/files@0.0.3':
@@ -1119,15 +1122,6 @@ packages:
     resolution: {integrity: sha512-28JRJNTTBc0tce+nJG2t2+9V4sRmmoqez+pQkdL38ZE26LoCKJQZLT84W/8i6OlKIohJiMgN7VWPVvLLEECDYA==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/quantity@0.3.5':
-    resolution: {integrity: sha512-RCwaYZjMH3mVbnhLIW/xz2Enz4ekUBOY80g20pb4nhk9I1U9eDXd/eMxmkvN+/szFYjpzTRQp7Skq7zk2DVxzA==}
-    engines: {node: '>=22.19'}
-    peerDependencies:
-      zod: ^4.1.0
-    peerDependenciesMeta:
-      zod:
-        optional: true
-
   '@mark1russell7/quantity@0.4.8':
     resolution: {integrity: sha512-E0R4RoDMdNN+oqSCGsWXVIUo/RCGJozvumrBSoBlWcooJ7ALgW3+OxJ3B2PyrMkvBDNSBBEL7jTZ5I53xkaOrQ==}
     engines: {node: '>=22.19'}
@@ -1155,6 +1149,15 @@ packages:
       zod:
         optional: true
 
+  '@mark1russell7/quantity@0.6.2':
+    resolution: {integrity: sha512-9haQFEfFst68abZIsJulIuTbknJp0hnfLNkPJGQaK2JbaqrSU4UxQySXTZnOjREjvlT/dnHgjE6niaLORz3S6g==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
   '@mark1russell7/rational@0.1.7':
     resolution: {integrity: sha512-gZi/dKLnrGs/kjP7uLLwq+RUq8rHMcQ+N6aBU581bwGPopWCYtoSrGVTdaunnfC4VkzbOiCXVOaSCBltoREfFQ==}
     engines: {node: '>=22'}
@@ -1175,10 +1178,6 @@ packages:
 
   '@mark1russell7/rigor-generators@0.2.13':
     resolution: {integrity: sha512-X6C3JyB5rLbHlFy8rWfAHAqBny2xswvcNf2jtEEgQ5MBads1Wpf/GRxfTkwk+LsvsBaJn6kJD8tOWmNuFhQYYQ==}
-    engines: {node: '>=22'}
-
-  '@mark1russell7/rigor-statistics@0.1.29':
-    resolution: {integrity: sha512-Wh91NJIwxIRN3+a5V2bqUkMhdPcjHI+gVZBCnohf12ZegdSTNqGlpqS2WXYmrRVjasF9EBgm1lC8GQNYpBSg7Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-statistics@0.2.51':
@@ -1221,12 +1220,15 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/service@0.8.20':
-    resolution: {integrity: sha512-8yo1hu4MMXCdzRk43tSvB1xqb9MBgOqAmKisspOGszqsRCZVjdmSbZ1Hgli6RtE5jrF7I7eaGEQLHADnhxxHGQ==}
+  '@mark1russell7/service@0.15.7':
+    resolution: {integrity: sha512-JM6VQH34wpWYK5CeKysAH8QTkZegcxNBGVvONKzv7UxgJbvxTZKrqFm7/xF3BNpwckYutOXG3RlWtBepG7SboA==}
     engines: {node: '>=22.19'}
     peerDependencies:
       '@grpc/grpc-js': ^1.14.6
+      '@mark1russell7/otel-ts': '>=0.16.9 <0.22.0'
+      '@mark1russell7/sqlite': ^0.10.8
       '@opentelemetry/api': ^1.9.0
+      '@opentelemetry/instrumentation-runtime-node': ^0.38.0
       amqplib: ^2.2.0
       ioredis: ^6.0.0
       mongodb: ^7.7.0
@@ -1236,7 +1238,13 @@ packages:
     peerDependenciesMeta:
       '@grpc/grpc-js':
         optional: true
+      '@mark1russell7/otel-ts':
+        optional: true
+      '@mark1russell7/sqlite':
+        optional: true
       '@opentelemetry/api':
+        optional: true
+      '@opentelemetry/instrumentation-runtime-node':
         optional: true
       amqplib:
         optional: true
@@ -1311,6 +1319,10 @@ packages:
     resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
     engines: {node: '>=22.12'}
 
+  '@mark1russell7/text@0.0.49':
+    resolution: {integrity: sha512-bSJUWM2fm7aY2WY00yisaV1zHezZCTqlHJG6tNooBeQ4AEroqbcrj6nBckpNkTwjCvyKC82pE9iOzb+LBioQDg==}
+    engines: {node: '>=22.12'}
+
   '@mark1russell7/text@0.0.52':
     resolution: {integrity: sha512-TvXGFPn/uNdv7NF0IiXzcqfeQCLy53S/2cjgiswPxEeYduoxtuWpa2mhTYnoYeHrk7DLd05HJutKmBEGsKqOUA==}
     engines: {node: '>=22.12'}
@@ -1363,12 +1375,12 @@ packages:
     resolution: {integrity: sha512-ktTSACRJ5WdpfjHjFT2EWJQQPacGv1cPCDfEbdmpAHOxdFiYqPe4lfnXGA3D8Dg9/0kHPYSvyRlgujIOVlTdvQ==}
     engines: {node: '>=14.18.0'}
 
-  '@procedures/browser@0.55.2':
-    resolution: {integrity: sha512-sV70xhJojcAuHzhALvwhcyEswHoDARI2Y1zvelpP0DSFWTV59Xu2z90gjxT52AVnUVbwjIqPrmPacZLLIWIiCw==}
+  '@procedures/browser@0.77.0':
+    resolution: {integrity: sha512-MYhXY59V48Ck5GmLPPVX4oEa3HBCF2aYeq8VuFiRp1B9jJitV+PQyOo3T/lzovDZWc/tMyWRIkKPpw/8Hbn0wQ==}
     engines: {node: '>=22'}
 
-  '@procedures/client@0.55.2':
-    resolution: {integrity: sha512-yzT4KH/WZe9yx8YICr83jE+UYZJFuzFwmsEYGx32hxRKCTgrx6xKg9RE9laxJMeKiXS9DQNq/33Zjx1ku7Em3Q==}
+  '@procedures/client@0.77.0':
+    resolution: {integrity: sha512-dl0bYeM9+SrcTXQgooqdUALJYcm87gN6WKdMRPynhUkWKtLdY55fZHbRuO+cFq3UGgricBzGXUIXVN4MlreljQ==}
     engines: {node: '>=22'}
     peerDependencies:
       express: ^4.0.0 || ^5.0.0
@@ -1376,26 +1388,29 @@ packages:
       express:
         optional: true
 
-  '@procedures/http@0.55.2':
-    resolution: {integrity: sha512-T56sz6OJP4lIO8OaV3GERIOFVYvjSHxGtfOLEe/UQKiy9nLJdLywbCUSH4AorFW12p2CN+gXxj/raxtEKtjqbw==}
+  '@procedures/http@0.77.0':
+    resolution: {integrity: sha512-u1k7ZP8wCBo+0GFwTtCHa/aEE6sziv9OLfKBd/aJh9RY5xsmcNwVIDrLkfrr+yi6vt3wZJHL7D+XaHMBNQ8PlA==}
     engines: {node: '>=22'}
 
-  '@procedures/peer@0.55.2':
-    resolution: {integrity: sha512-TT02PnDe0BhSeRpxzRokWkaVVNN8LtjFN5BCdxRPTJljq5GU3b/bINDfToLleG1VlkLbCXbC7rcg3vemqQvesg==}
+  '@procedures/peer@0.77.0':
+    resolution: {integrity: sha512-vhvSW2OPcsTXalhCophCLVF5UWpbUrJa2CQa0fTCtgFEG3heVoKWBuFn05eRGVewBXXrfI+R9PUMcFJnQRbiNw==}
     engines: {node: '>=22'}
+    peerDependencies:
+      '@mark1russell7/service': ^0.15.1
 
-  '@procedures/server@0.55.2':
-    resolution: {integrity: sha512-qDKcF9HUOsAua8k2jn4rgZSuGyVcayLNJ/1SnyR2sqjxxHFUCb8pSgalIeockmOKnOxzHfUfitXv6qHtUSpc2w==}
+  '@procedures/server@0.77.0':
+    resolution: {integrity: sha512-jOmhK0rCWWGll/4D0tqNt7CqjdNDEyxhdfCpDtPi9fkPj7wpP/3vofGmfXjxKj6k0lcLO50MBbzkrlrXQ38ZNQ==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
-      '@procedures/fs': ^0.55.2
+      '@mark1russell7/service': ^0.15.1
+      '@procedures/fs': ^0.77.0
     peerDependenciesMeta:
       '@procedures/fs':
         optional: true
 
-  '@procedures/shell@0.55.2':
-    resolution: {integrity: sha512-JQ9PnVhwqoLki5IBKgko8FAKcejr0g07ksLOpJX8mQ3+r4H5351Sb8Hvtlen3O9FtF6tG/nX4zip2r9Xg3Kwjw==}
+  '@procedures/shell@0.77.0':
+    resolution: {integrity: sha512-DJLwJ/DqRJoFEvLVuGj0CvHLw3a948DPpWukWz0apkuJdOeVtuKYqhE6JaduKK+UVV8fO2PfOy4dt1Er8/Ab8Q==}
     engines: {node: '>=22'}
 
   '@publint/pack@0.1.7':
@@ -3730,18 +3745,10 @@ snapshots:
 
   '@mark1russell7/coeval@0.21.0': {}
 
-  '@mark1russell7/coeval@0.29.0(zod@4.6.7)':
+  '@mark1russell7/coeval@0.38.3(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/collections': 0.10.2(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.1.19
-    transitivePeerDependencies:
-      - zod
-
-  '@mark1russell7/collections@0.10.2(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
-      '@mark1russell7/optional': 1.10.1
-      '@mark1russell7/rigor-statistics': 0.1.29
+      '@mark1russell7/collections': 0.11.6(zod@4.6.7)
+      '@mark1russell7/rigor-generators': 0.2.13
     transitivePeerDependencies:
       - zod
 
@@ -3753,7 +3760,47 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
+  '@mark1russell7/collections@0.12.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.9.24(zod@4.6.7)
+      '@mark1russell7/optional': 1.10.1
+      '@mark1russell7/rigor-statistics': 0.2.51
+    transitivePeerDependencies:
+      - zod
+
   '@mark1russell7/collections@0.12.8(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.9.24(zod@4.6.7)
+      '@mark1russell7/optional': 1.10.1
+      '@mark1russell7/otel-ts': 0.16.9
+      '@mark1russell7/rigor-statistics': 0.2.51
+    transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
+      - '@mark1russell7/lag'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
+      - async-browser-context
+      - page-lifecycle-tracker
+      - zod
+
+  '@mark1russell7/collections@0.13.8(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.24(zod@4.6.7)
       '@mark1russell7/optional': 1.10.1
@@ -3807,8 +3854,6 @@ snapshots:
 
   '@mark1russell7/files@0.0.16': {}
 
-  '@mark1russell7/files@0.0.2': {}
-
   '@mark1russell7/files@0.0.3': {}
 
   '@mark1russell7/integer@0.1.3': {}
@@ -3856,12 +3901,6 @@ snapshots:
 
   '@mark1russell7/predicates@0.1.8': {}
 
-  '@mark1russell7/quantity@0.3.5(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/rational': 0.1.7
-    optionalDependencies:
-      zod: 4.6.7
-
   '@mark1russell7/quantity@0.4.8(zod@4.6.7)':
     dependencies:
       '@mark1russell7/rational': 0.1.7
@@ -3875,6 +3914,12 @@ snapshots:
       zod: 4.6.7
 
   '@mark1russell7/quantity@0.6.1(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/rational': 0.1.7
+    optionalDependencies:
+      zod: 4.6.7
+
+  '@mark1russell7/quantity@0.6.2(zod@4.6.7)':
     dependencies:
       '@mark1russell7/rational': 0.1.7
     optionalDependencies:
@@ -3896,10 +3941,6 @@ snapshots:
 
   '@mark1russell7/rigor-generators@0.2.13': {}
 
-  '@mark1russell7/rigor-statistics@0.1.29':
-    dependencies:
-      '@mark1russell7/rigor-generators': 0.1.19
-
   '@mark1russell7/rigor-statistics@0.2.51':
     dependencies:
       '@mark1russell7/optional': 1.10.1
@@ -3920,15 +3961,20 @@ snapshots:
       ws: 8.23.4
       zod: 4.6.7
 
-  '@mark1russell7/service@0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)':
+  '@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
-      '@mark1russell7/collections': 0.11.6(zod@4.6.7)
-      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
+      '@mark1russell7/algebra': 0.9.24(zod@4.6.7)
+      '@mark1russell7/collections': 0.12.5(zod@4.6.7)
+      '@mark1russell7/files': 0.0.3
+      '@mark1russell7/optional': 1.10.1
+      '@mark1russell7/quantity': 0.6.2(zod@4.6.7)
       '@mark1russell7/rational': 0.1.7
       '@mark1russell7/rigor-generators': 0.1.19
+      '@mark1russell7/rigor-statistics': 0.2.51
       '@mark1russell7/text': 0.0.6
     optionalDependencies:
+      '@mark1russell7/otel-ts': 0.16.9
+      '@mark1russell7/sqlite': 0.8.3(@opentelemetry/api@1.10.0)
       '@opentelemetry/api': 1.10.0
       ws: 8.23.4
       zod: 4.6.7
@@ -3973,6 +4019,8 @@ snapshots:
   '@mark1russell7/text@0.0.39': {}
 
   '@mark1russell7/text@0.0.40': {}
+
+  '@mark1russell7/text@0.0.49': {}
 
   '@mark1russell7/text@0.0.52': {}
 
@@ -4048,100 +4096,258 @@ snapshots:
       tslib: 2.9.1
       webcrypto-core: 1.9.2
 
-  '@procedures/browser@0.55.2':
+  '@procedures/browser@0.77.0(@mark1russell7/otel-ts@0.16.9)(zod@4.6.7)':
     dependencies:
-      '@procedures/shell': 0.55.2
+      '@mark1russell7/algebra': 0.9.24(zod@4.6.7)
+      '@opentelemetry/api': 1.10.0
+      '@procedures/http': 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
+      '@procedures/shell': 0.77.0
     transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
       - '@grpc/grpc-js'
+      - '@mark1russell7/lag'
+      - '@mark1russell7/otel-ts'
+      - '@mark1russell7/sqlite'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
       - amqplib
+      - async-browser-context
       - bufferutil
       - express
       - ioredis
       - mongodb
+      - page-lifecycle-tracker
       - pg
       - utf-8-validate
+      - zod
 
-  '@procedures/client@0.55.2':
+  '@procedures/client@0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))':
     dependencies:
-      '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
-      '@mark1russell7/coeval': 0.29.0(zod@4.6.7)
-      '@mark1russell7/collections': 0.10.2(zod@4.6.7)
-      '@mark1russell7/quantity': 0.3.5(zod@4.6.7)
-      '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+      '@mark1russell7/algebra': 0.9.24(zod@4.6.7)
+      '@mark1russell7/coeval': 0.38.3(zod@4.6.7)
+      '@mark1russell7/collections': 0.13.8(zod@4.6.7)
+      '@mark1russell7/optional': 1.10.1
+      '@mark1russell7/quantity': 0.6.1(zod@4.6.7)
+      '@mark1russell7/rigor-generators': 0.2.13
+      '@mark1russell7/service': 0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+      '@mark1russell7/text': 0.0.49
       '@opentelemetry/api': 1.10.0
       '@types/ws': 8.18.2
       ws: 8.23.4
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
       - '@grpc/grpc-js'
+      - '@mark1russell7/lag'
+      - '@mark1russell7/otel-ts'
+      - '@mark1russell7/sqlite'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
       - amqplib
+      - async-browser-context
       - bufferutil
       - ioredis
       - mongodb
+      - page-lifecycle-tracker
       - pg
       - utf-8-validate
 
-  '@procedures/http@0.55.2':
+  '@procedures/http@0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))':
     dependencies:
-      '@procedures/client': 0.55.2
+      '@procedures/client': 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
       - '@grpc/grpc-js'
+      - '@mark1russell7/lag'
+      - '@mark1russell7/otel-ts'
+      - '@mark1russell7/sqlite'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
       - amqplib
+      - async-browser-context
       - bufferutil
       - express
       - ioredis
       - mongodb
+      - page-lifecycle-tracker
       - pg
       - utf-8-validate
 
-  '@procedures/peer@0.55.2(@opentelemetry/api@1.10.0)(ws@8.23.4)':
+  '@procedures/peer@0.77.0(@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7))(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))':
     dependencies:
-      '@mark1russell7/files': 0.0.2
-      '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
-      '@procedures/client': 0.55.2
+      '@mark1russell7/files': 0.0.13
+      '@mark1russell7/otel-ts': 0.16.9
+      '@mark1russell7/service': 0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+      '@mark1russell7/text': 0.0.49
+      '@procedures/client': 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
       - '@grpc/grpc-js'
-      - '@opentelemetry/api'
+      - '@mark1russell7/lag'
+      - '@mark1russell7/sqlite'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
       - amqplib
+      - async-browser-context
       - bufferutil
       - express
       - ioredis
       - mongodb
+      - page-lifecycle-tracker
       - pg
       - utf-8-validate
-      - ws
 
-  '@procedures/server@0.55.2(@opentelemetry/api@1.10.0)(ws@8.23.4)':
+  '@procedures/server@0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7))':
     dependencies:
-      '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
-      '@procedures/client': 0.55.2
-      '@procedures/peer': 0.55.2(@opentelemetry/api@1.10.0)(ws@8.23.4)
+      '@mark1russell7/service': 0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+      '@mark1russell7/text': 0.0.49
+      '@procedures/client': 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
+      '@procedures/peer': 0.77.0(@mark1russell7/service@0.15.7(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7))(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
+      '@procedures/shell': 0.77.0
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
       - '@grpc/grpc-js'
-      - '@opentelemetry/api'
+      - '@mark1russell7/lag'
+      - '@mark1russell7/otel-ts'
+      - '@mark1russell7/sqlite'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
       - amqplib
+      - async-browser-context
       - bufferutil
       - express
       - ioredis
       - mongodb
+      - page-lifecycle-tracker
       - pg
       - utf-8-validate
-      - ws
 
-  '@procedures/shell@0.55.2':
+  '@procedures/shell@0.77.0':
     dependencies:
-      '@procedures/client': 0.55.2
+      '@mark1russell7/otel-ts': 0.16.9
+      '@mark1russell7/text': 0.0.49
+      '@opentelemetry/api': 1.10.0
+      '@procedures/client': 0.77.0(@mark1russell7/otel-ts@0.16.9)(@mark1russell7/sqlite@0.8.3(@opentelemetry/api@1.10.0))
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@grafana/faro-web-sdk'
       - '@grpc/grpc-js'
+      - '@mark1russell7/lag'
+      - '@mark1russell7/sqlite'
+      - '@opentelemetry/auto-instrumentations-web'
+      - '@opentelemetry/context-async-hooks'
+      - '@opentelemetry/context-zone'
+      - '@opentelemetry/core'
+      - '@opentelemetry/exporter-logs-otlp-http'
+      - '@opentelemetry/exporter-logs-otlp-proto'
+      - '@opentelemetry/exporter-metrics-otlp-http'
+      - '@opentelemetry/exporter-metrics-otlp-proto'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/instrumentation'
+      - '@opentelemetry/instrumentation-long-task'
+      - '@opentelemetry/instrumentation-runtime-node'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-logs'
+      - '@opentelemetry/sdk-metrics'
+      - '@opentelemetry/sdk-node'
+      - '@opentelemetry/sdk-trace'
+      - '@opentelemetry/semantic-conventions'
       - amqplib
+      - async-browser-context
       - bufferutil
       - express
       - ioredis
       - mongodb
+      - page-lifecycle-tracker
       - pg
       - utf-8-validate
 
