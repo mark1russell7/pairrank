@@ -99,7 +99,19 @@ The first CI run (#77) gives these medians, in milliseconds. The A/A medians dif
 | 1,000 sites | 48 | 64 | 138 |
 | 10,000 sites | 515 | 1,116 (beyond) | 2,110 (beyond) |
 
-The 100-site and 1,000-site rungs hold. R42 makes the 10,000-site rung hold.
+In that run, the 100-site and 1,000-site rungs held.
+
+The rungs are not locked, because the lock needs 5 runs on `main`. On 2026-12-29, `bench.yml` had no run on `main`: each of its runs was for a pull request.
+
+From 2026-12-23 to 2026-12-29, 21 runs for pull requests measured the rungs. Each measure of each rung was within its limit in all 21 runs. The table gives the lowest and the highest median of the two arms, in milliseconds.
+
+| Rung | Start | Duel step | Sites screen |
+| --- | --- | --- | --- |
+| 100 sites | 9 to 14 | 4 to 8 | 11 to 19 |
+| 1,000 sites | 42 to 73 | 11 to 19 | 34 to 58 |
+| 10,000 sites | 336 to 730 | 87 to 236 | 263 to 564 |
+
+Thus the 10,000-site rung also held in these runs. The times in the row R42 are from the first run.
 
 ## The pair bench
 
