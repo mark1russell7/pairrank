@@ -81,7 +81,9 @@ Each GitHub release `desktop-v<version>` of this repository has an installer for
 - The bar of the slot shows the tabs, Back, Forward, "Return to the site" and "Add this page". The first tab is the site, and it does not close.
 - The lock does not stop a page change inside a single-page site (`pushState` or a hash change). Such a change does not load a new page.
 - A click on a site gives the keys to the site. `Escape` gives the keys back to the app.
-- The rules of the app are pure functions in `src/index.ts`. The tests examine them with no Electron process.
+- The safety rules come from `@mark1russell7/desktop`. They are the options of the windows and the views, the content security policy and the navigation. They are also the page scheme and the reasons of a failed load.
+- A test builds the app, starts it with a fake of Electron, and compares its rules with the package.
+- The rules of pairrank are pure functions in `src/index.ts`. The tests examine them with no Electron process.
 - When a view crashes, or a site refuses the view, the slot shows a still picture of the site. A capture has the rules of the views.
 - A capture shows only a public site. The policy examines the real address of each request: the page, each redirect and each part of the page.
 - A refused page gives no picture, and the slot names the host. A refused part of a page leaves a hole in the picture. A later DNS answer cannot change the address.

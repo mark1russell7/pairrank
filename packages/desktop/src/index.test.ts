@@ -1,164 +1,112 @@
-import { join, resolve } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   CONTENT_SECURITY_POLICY,
-  type DownloadSession,
+  PAGE_SCHEME_PRIVILEGES,
   PAGE_URL,
-  SITE_PARTITION,
-  type ShownWindow,
   allowsNavigation,
   allowsSiteNavigation,
-  armsLock,
-  captureWindowOptions,
   failureOf,
-  navigationOf,
-  pageFile,
-  pageUrlOf,
-  refuseDownloads,
-  restrictSession,
-  returnsKeys,
-  showWhenReady,
   siteViewPreferences,
-  tabAfterClose,
-  viewBounds,
   windowOptions,
-} from "./index.ts";
+} from "@mark1russell7/desktop";
+import { build } from "tsdown";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import configs from "../tsdown.config.ts";
+import { LOAD_CODES, SITE_TARGETS, WINDOW_TARGETS } from "./e2e/rule-cases.ts";
+import { APP_WINDOW, SITE_PARTITION, armsLock, navigationOf, restrictSession, tabAfterClose, viewBounds } from "./index.ts";
 
-const root = resolve("build", "page");
+/** The preferences that each window and view must have. A weaker value in the app or in the shared package is a fault. */
+const SAFE = {
+  contextIsolation: true,
+  sandbox: true,
+  nodeIntegration: false,
+  nodeIntegrationInWorker: false,
+  webSecurity: true,
+  allowRunningInsecureContent: false,
+  webviewTag: false,
+};
 
-describe("showWhenReady", () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+/** This function gives the decision of a rule for each address. */
+const decisions = (targets: readonly string[], allows: (target: string) => boolean): Record<string, string> =>
+  Object.fromEntries(targets.map((target) => [target, allows(target) ? "allow" : "refuse"]));
 
-  /** A hidden window that records each show. `paint` starts its listener of the first paint. */
-  function hiddenWindow(): ShownWindow & { shows: number; destroyed: boolean; paint: () => void } {
-    let ready = (): void => {};
-    const window = {
-      shows: 0,
-      destroyed: false,
-      once: (_event: "ready-to-show", listener: () => void) => {
-        ready = listener;
-      },
-      isDestroyed: () => window.destroyed,
-      isVisible: () => window.shows > 0,
-      show: () => {
-        window.shows += 1;
-      },
-      paint: () => ready(),
-    };
-    return window;
-  }
+/** The rules of the built app, from `e2e/built-rules.ts`. */
+interface BuiltRules {
+  readonly page: readonly string[];
+  readonly schemes: readonly unknown[];
+  readonly window: { readonly options: unknown; readonly navigation: unknown; readonly open: unknown; readonly webview: unknown };
+  readonly replies: Readonly<Record<string, { readonly status: number; readonly type: string | null; readonly policy: string | null }>>;
+  readonly site: { readonly options: unknown; readonly navigation: unknown; readonly open: unknown; readonly webview: unknown };
+  readonly sessions: Readonly<Record<string, unknown>>;
+  readonly reasons: unknown;
+}
 
-  it("shows the window at the first paint, and logs nothing", () => {
-    const window = hiddenWindow();
-    const log = vi.fn();
-    showWhenReady(window, 4000, log);
-    expect(window.shows).toBe(0);
-    window.paint();
-    expect(window.shows).toBe(1);
-    vi.advanceTimersByTime(4000);
-    expect(window.shows).toBe(1);
-    expect(log).not.toHaveBeenCalled();
+describe("the built app", () => {
+  let folder: string;
+  let rules: BuiltRules;
+
+  beforeAll(async () => {
+    folder = mkdtempSync(join(tmpdir(), "pairrank-built-"));
+    // The build of `pnpm build`, with a different output folder
+    const main = configs.find(({ outDir }) => outDir === "build/main");
+    if (main === undefined) throw new Error("tsdown.config.ts has no build of the main process.");
+    await build({ ...main, cwd: fileURLToPath(new URL("..", import.meta.url)), config: false, logLevel: "error", sourcemap: false, outDir: join(folder, "main") });
+    mkdirSync(join(folder, "page"));
+    copyFileSync(new URL("../page/index.html", import.meta.url), join(folder, "page", "index.html"));
+    const env: NodeJS.ProcessEnv = { ...process.env, FAKE_APP_DATA: join(folder, "data") };
+    // The address of a page server of the person does not change the test
+    delete env["PAGE_URL"];
+    const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL("./e2e/built-rules.ts", import.meta.url)), folder], { encoding: "utf8", env, timeout: 60_000 });
+    if (status !== 0) throw new Error(`The built app gave no rules (${String(status)}): ${stderr}`);
+    rules = JSON.parse(stdout.trimEnd().split("\n").at(-1) ?? "") as BuiltRules;
+  }, 120_000);
+
+  afterAll(() => rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+
+  it("opens its window with the options of the shared package, and with no weaker rule", () => {
+    const preload = join(folder, "preload", "preload.cjs");
+    expect(rules.window.options).toEqual(windowOptions(preload, APP_WINDOW));
+    expect(rules.window.options).toEqual({ width: 1400, height: 900, minWidth: 720, minHeight: 480, title: "pairrank", show: false, webPreferences: { preload, ...SAFE } });
   });
 
-  it("shows the window after the time limit when the page does not paint, and tells why", () => {
-    const window = hiddenWindow();
-    const log = vi.fn();
-    showWhenReady(window, 4000, log);
-    vi.advanceTimersByTime(3999);
-    expect(window.shows).toBe(0);
-    vi.advanceTimersByTime(1);
-    expect(window.shows).toBe(1);
-    expect(log).toHaveBeenCalledWith("the page did not paint in 4000 ms, so the window shows before its first paint");
-    window.paint();
-    expect(window.shows).toBe(1);
+  it("keeps its window at the origin of the page, with no new window and no webview", () => {
+    expect(rules.page).toEqual([PAGE_URL]);
+    expect(rules.window.navigation).toEqual(decisions(WINDOW_TARGETS, (target) => allowsNavigation(PAGE_URL, target)));
+    expect(rules.window.navigation).toEqual(decisions(WINDOW_TARGETS, (target) => target === "app://page/settings.html"));
+    expect(rules.window).toMatchObject({ open: { action: "deny" }, webview: "refuse" });
   });
 
-  it("does not show a window that closed", () => {
-    const window = hiddenWindow();
-    const log = vi.fn();
-    showWhenReady(window, 4000, log);
-    window.destroyed = true;
-    vi.advanceTimersByTime(4000);
-    window.paint();
-    expect(window.shows).toBe(0);
-    expect(log).not.toHaveBeenCalled();
-  });
-});
-
-describe("windowOptions", () => {
-  it("gives the page no Node.js, a sandbox and an isolated preload script", () => {
-    const { webPreferences } = windowOptions("preload.cjs");
-    expect(webPreferences).toMatchObject({
-      preload: "preload.cjs",
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-      webSecurity: true,
-      allowRunningInsecureContent: false,
-      webviewTag: false,
-    });
-  });
-});
-
-describe("allowsNavigation", () => {
-  it("keeps the window at the origin of its page", () => {
-    expect(allowsNavigation(PAGE_URL, "app://page/settings.html")).toBe(true);
-    expect(allowsNavigation(PAGE_URL, "app://other/index.html")).toBe(false);
-    expect(allowsNavigation(PAGE_URL, "https://example.com/")).toBe(false);
-    expect(allowsNavigation("http://localhost:5173/", "http://localhost:5173/a")).toBe(true);
-    expect(allowsNavigation("http://localhost:5173/", "http://localhost:5174/")).toBe(false);
-    expect(allowsNavigation(PAGE_URL, "not an address")).toBe(false);
-  });
-});
-
-describe("pageFile", () => {
-  it("gives the file of the page, and index.html for the root", () => {
-    expect(pageFile(root, "app://page/page.js")).toBe(join(root, "page.js"));
-    expect(pageFile(root, "app://page/")).toBe(join(root, "index.html"));
-    expect(pageFile(root, "app://page/a%20b.css")).toBe(join(root, "a b.css"));
+  it("serves its page with the policy of the shared package, and serves no file out of the folder", () => {
+    expect(rules.schemes).toEqual([PAGE_SCHEME_PRIVILEGES]);
+    expect(rules.replies["page"]).toEqual({ status: 200, type: expect.stringContaining("text/html"), policy: CONTENT_SECURITY_POLICY });
+    expect(rules.replies["page"]?.policy?.split("; ")).toEqual(["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"]);
+    expect([rules.replies["outside"]?.status, rules.replies["host"]?.status]).toEqual([404, 404]);
   });
 
-  it("refuses a path out of the folder, another host and another scheme", () => {
-    expect(pageFile(root, "app://page/..%2F..%2Fsecret.txt")).toBeUndefined();
-    expect(pageFile(root, "app://page/..%5C..%5Csecret.txt")).toBeUndefined();
-    // A sibling folder whose name starts with the name of the folder is out of the folder
-    expect(pageFile(root, "app://page/..%2Fpage2%2Fsecret.txt")).toBeUndefined();
-    expect(pageFile(root, "app://page/a%2F..%2F..%2Fsecret.txt")).toBeUndefined();
-    expect(pageFile(root, "app://page/%00.js")).toBeUndefined();
-    expect(pageFile(root, "app://page/%E0%A4%A")).toBeUndefined();
-    expect(pageFile(root, "app://other/index.html")).toBeUndefined();
-    expect(pageFile(root, "file:///etc/passwd")).toBeUndefined();
+  it("gives a site the view of the shared package: no preload script, a sandbox and its own session", () => {
+    expect(rules.site.options).toEqual({ webPreferences: siteViewPreferences(SITE_PARTITION) });
+    expect(rules.site.options).toEqual({ webPreferences: { partition: "persist:sites", ...SAFE } });
+    expect(rules.site.navigation).toEqual(decisions(SITE_TARGETS, allowsSiteNavigation));
+    expect(rules.site.navigation).toEqual(decisions(SITE_TARGETS, (target) => /^https?:/.test(target)));
+    expect(rules.site).toMatchObject({ open: { action: "deny" }, webview: "refuse" });
   });
 
-  it("keeps a path that goes out and back into the folder", () => {
-    expect(pageFile(root, "app://page/a%2F..%2Fpage.js")).toBe(join(root, "page.js"));
-  });
-});
-
-describe("the policy and the port", () => {
-  it("allows no inline script and no connection", () => {
-    expect(CONTENT_SECURITY_POLICY).toContain("default-src 'none'");
-    expect(CONTENT_SECURITY_POLICY).toContain("script-src 'self'");
-    expect(CONTENT_SECURITY_POLICY).not.toContain("unsafe");
+  it("refuses each permission and each download, in the session of the page and of the sites", () => {
+    const refused = { request: false, check: false, download: "refuse", cancelled: true };
+    expect(rules.sessions).toEqual({ page: refused, sites: refused });
   });
 
+  it("tells the reason of a failed load as the shared package does", () => {
+    expect(rules.reasons).toEqual(Object.fromEntries(LOAD_CODES.map((code) => [code, failureOf(code) ?? null])));
+    expect(rules.reasons).toEqual({ "-3": null, "-7": "timeout", "-118": "timeout", "-27": "refused", "-102": "refused", "-105": "network", "-200": "network", "-999": "network" });
+  });
 });
 
 describe("the views of the sites", () => {
-  it("give a site no preload script, no Node.js, a sandbox and its own session", () => {
-    const preferences = siteViewPreferences();
-    expect(preferences).toMatchObject({ partition: SITE_PARTITION, contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false });
-    expect(preferences.preload).toBeUndefined();
-    expect(SITE_PARTITION).not.toBe("");
-  });
-
-  it("let a site go only to web addresses", () => {
-    expect(allowsSiteNavigation("https://a.example/next")).toBe(true);
-    expect(allowsSiteNavigation("http://a.example/")).toBe(true);
-    for (const url of ["file:///C:/secret.txt", "app://page/index.html", "javascript:alert(1)", "chrome://settings", "not an address"]) expect(allowsSiteNavigation(url), url).toBe(false);
-  });
-
   it("let the redirects of the first load go, and then block each navigation of a locked slot", () => {
     const next = "https://a.example/next";
     expect(navigationOf(next, "first-load")).toBe("allow");
@@ -182,16 +130,6 @@ describe("the views of the sites", () => {
     expect(tabAfterClose([0, 3], 3, 9)).toBe(3);
   });
 
-  it("give a reason for each failed load, and no reason for a replaced load", () => {
-    expect(failureOf(-3)).toBeUndefined();
-    expect(failureOf(-118)).toBe("timeout");
-    expect(failureOf(-7)).toBe("timeout");
-    expect(failureOf(-102)).toBe("refused");
-    expect(failureOf(-27)).toBe("refused");
-    expect(failureOf(-105)).toBe("network");
-    expect(failureOf(-200)).toBe("network");
-  });
-
   it("round each edge of a box, so two boxes that touch still touch", () => {
     expect(viewBounds({ x: 8.4, y: 44.6, w: 600.4, h: 700 }, 1)).toEqual({ x: 8, y: 45, width: 601, height: 700 });
     const left = viewBounds({ x: 0.5, y: 0, w: 300.3, h: 10 }, 1);
@@ -210,38 +148,6 @@ describe("the views of the sites", () => {
     expect(left.x + left.width).toBe(right.x);
     expect(() => viewBounds({ x: 0, y: 0, w: 1, h: 1 }, Number.NaN)).toThrow(RangeError);
   });
-
-  it("give the keys back to the page with Escape and no modifier", () => {
-    const key = { type: "keyDown", key: "Escape", control: false, alt: false, meta: false };
-    expect(returnsKeys(key)).toBe(true);
-    expect(returnsKeys({ ...key, type: "keyUp" })).toBe(false);
-    expect(returnsKeys({ ...key, control: true })).toBe(false);
-    expect(returnsKeys({ ...key, key: "ArrowLeft" })).toBe(false);
-  });
-});
-
-describe("captureWindowOptions", () => {
-  it("renders off the screen, with the size of the capture and the rules of the views of the sites", () => {
-    const options = captureWindowOptions({ w: 1280, h: 800 }, "captures-1");
-    expect(options).toMatchObject({ width: 1280, height: 800, useContentSize: true, show: false, skipTaskbar: true, focusable: false });
-    expect(options.webPreferences).toEqual({ ...siteViewPreferences(), partition: "captures-1", offscreen: true });
-  });
-});
-
-describe("pageUrlOf", () => {
-  const vite = "http://localhost:5173/";
-
-  it("reads PAGE_URL only in a development run", () => {
-    expect(pageUrlOf(false, { PAGE_URL: vite })).toBe(vite);
-    expect(pageUrlOf(true, { PAGE_URL: vite })).toBe(PAGE_URL);
-    expect(pageUrlOf(true, { PAGE_URL: "https://attacker.example/" })).toBe(PAGE_URL);
-  });
-
-  it("gives the page of the app without the variable, or with an empty variable", () => {
-    expect(pageUrlOf(false, {})).toBe(PAGE_URL);
-    expect(pageUrlOf(false, { PAGE_URL: "" })).toBe(PAGE_URL);
-    expect(pageUrlOf(true, {})).toBe(PAGE_URL);
-  });
 });
 
 describe("restrictSession", () => {
@@ -254,19 +160,5 @@ describe("restrictSession", () => {
       setPermissionCheckHandler: (handler) => answers.push(handler()),
     });
     expect([answers, events]).toEqual([[false, false], ["will-download"]]);
-  });
-});
-
-describe("refuseDownloads", () => {
-  it("cancels each download of the session", () => {
-    let listener: Parameters<DownloadSession["on"]>[1] | undefined;
-    const events: string[] = [];
-    refuseDownloads({ on: (event, each) => ((listener = each), events.push(event)) });
-    expect(events).toEqual(["will-download"]);
-    const item = { cancelled: false, cancel: () => (item.cancelled = true) };
-    const event = { prevented: false, preventDefault: () => (event.prevented = true) };
-    listener?.(event, item);
-    expect(event.prevented).toBe(true);
-    expect(item.cancelled).toBe(true);
   });
 });

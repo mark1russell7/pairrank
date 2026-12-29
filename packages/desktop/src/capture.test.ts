@@ -120,6 +120,32 @@ afterEach(() => {
 });
 
 describe("electronCapture", () => {
+  it("opens a window off the screen with the preferences of a site view, and with no preload script", async () => {
+    const stop = new AbortController();
+    const { result, window } = start(stop.signal);
+    expect(window.options).toEqual({
+      width: SIZE.w,
+      height: SIZE.h,
+      useContentSize: true,
+      show: false,
+      skipTaskbar: true,
+      focusable: false,
+      webPreferences: {
+        partition: "captures-1",
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+        nodeIntegrationInWorker: false,
+        webSecurity: true,
+        allowRunningInsecureContent: false,
+        webviewTag: false,
+        offscreen: true,
+      },
+    });
+    stop.abort();
+    await result;
+  });
+
   it("mutes the window, opens no other window, and loads only the site", () => {
     const { contents } = start();
     expect([contents.muted, contents.frameRate, contents.loads]).toEqual([true, CAPTURE_FRAME_RATE, [SITE]]);

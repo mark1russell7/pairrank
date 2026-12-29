@@ -253,9 +253,9 @@ importers:
 
   packages/desktop:
     dependencies:
-      '@mark1russell7/files':
-        specifier: ^0.0.17
-        version: 0.0.17
+      '@mark1russell7/desktop':
+        specifier: ^0.1.15
+        version: 0.1.15(electron@45.8.2(supports-color@7.2.0))
       '@mark1russell7/layout-contract':
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
@@ -1019,12 +1019,21 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
+  '@mark1russell7/desktop@0.1.15':
+    resolution: {integrity: sha512-FHWg+29ojHQXQGQLLo4xXWuJHdXwAXacCCVPpwkmieDkym48RnUZ+dcBoDCASE9raiiXeq1WMsk9FOKZVUkhqA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      electron: '>=45.0.0'
+    peerDependenciesMeta:
+      electron:
+        optional: true
+
   '@mark1russell7/files@0.0.13':
     resolution: {integrity: sha512-i43ZLUa2jfIqz3FHm89S226usUWvgQ2dw7Vf58oGifLDNOWdOZAJ7H6ULKeYPpZItKJQkLn97RKxfC53QTZw9w==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/files@0.0.17':
-    resolution: {integrity: sha512-L1oJznbK6nmt4gys/UX52cNWkcySx5HB0+rObTUu7GrpYSTCce68IHp9LZbwXL/g4m2Hxpeuz68J6dxqzFcEqg==}
+  '@mark1russell7/files@0.0.16':
+    resolution: {integrity: sha512-5jfueYXiVZKzg7TZnGPqB0DWkAf9hOYkztld0ZMUHXGES2Hg1ztYkO8qp8IsJEtgWQqwmf7/3x+JO63ahNd6Mw==}
     engines: {node: '>=22'}
 
   '@mark1russell7/files@0.0.3':
@@ -3850,9 +3859,15 @@ snapshots:
     dependencies:
       '@mark1russell7/text': 0.0.52
 
+  '@mark1russell7/desktop@0.1.15(electron@45.8.2(supports-color@7.2.0))':
+    dependencies:
+      '@mark1russell7/files': 0.0.16
+    optionalDependencies:
+      electron: 45.8.2(supports-color@7.2.0)
+
   '@mark1russell7/files@0.0.13': {}
 
-  '@mark1russell7/files@0.0.17': {}
+  '@mark1russell7/files@0.0.16': {}
 
   '@mark1russell7/files@0.0.3': {}
 
