@@ -132,7 +132,7 @@ async function start(): Promise<void> {
   const resolve: HostResolver = async (hostname) =>
     (await sites.resolveHost(hostname)).endpoints.map(({ address }) => ({ address, family: isIP(address) === 6 ? 6 : 4 }));
   const capture = electronCapture({ timeoutMs: LOAD_TIMEOUT_MS, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY });
-  const pictures = capturePool(publicCapture(policyCapture(capture, () => sites), { resolve }), MAX_CAPTURES);
+  const pictures = capturePool(publicCapture(policyCapture(capture, () => sites, (message) => console.error(`desktop: ${message}`)), { resolve }), MAX_CAPTURES);
   const registry = createRegistry(pairrankModule(store, { key: canonicalUrl }), bookmarks, picturesModule(pictures.capture));
   const server = new ProcedureServer({ registry, autoRegister: true });
 

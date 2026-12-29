@@ -88,14 +88,15 @@ const hasColor = (rgb: readonly number[]): boolean => rgb.every((channel, index)
 
 /**
  * This function examines the policy of the captures of `main.ts`. The public page gives its picture, with the cookie of
- * the site view. Each page that asks for the local server gives a clear refusal, and the server gets no connection.
+ * the site view. The local server gets no connection from the other pages. A refused page gives a clear refusal, and a
+ * page with a refused part gives its picture.
  */
 async function policyChecks(): Promise<void> {
   const trap = await captureTrap(`rgb(${COLOR.join(",")})`);
   try {
     const sites = session.fromPartition(SITE_PARTITION);
     await sites.cookies.set({ url: trap.safe, name: "login", value: "1" });
-    const run = policyCapture(electronCapture({ timeoutMs: 15_000, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY }), () => sites);
+    const run = policyCapture(electronCapture({ timeoutMs: 15_000, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY }), () => sites, say);
     const take = (url: string, allow: readonly string[]) => publicCapture(run, { resolve: trap.resolver(), allow })(url, PICTURE_SIZE, new AbortController().signal);
 
     const shown = await take(trap.safe, trap.allow);
@@ -103,13 +104,14 @@ async function policyChecks(): Promise<void> {
     check(shown.ok && hasColor(centerOf(shown.picture).rgb), "the capture through the policy gives the picture of a public page");
     check(trap.cookies() === "login=1", "the capture has the cookie of the site view");
 
-    for (const { name, url } of trap.cases) {
+    for (const { name, url, part } of trap.cases) {
       const before = trap.reached();
       const result = await take(url, trap.allow);
       const reached = trap.reached() - before;
       say(`${name}: ${reached} connections to the local server, and ${describe(result)}`);
       check(reached === 0, `${name} does not reach the local server`);
-      check(!result.ok && (result.detail ?? "").includes("which is not public"), `${name} gives a clear refusal`);
+      if (part) check(result.ok && hasColor(centerOf(result.picture).rgb), `${name} leaves the picture of the page`);
+      else check(!result.ok && (result.detail ?? "").includes("which is not public"), `${name} gives a clear refusal`);
       await take(url, POLICY_OFF);
       check(trap.reached() > before, `${name} reaches the local server with the policy off, so the case is real`);
     }

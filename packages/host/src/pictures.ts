@@ -18,7 +18,7 @@ export type StoppableCapture = (url: string, size: PictureSize, signal: AbortSig
 export interface CaptureGuard {
   /** The policy of each request: the page, each redirect and each part of the page. It pins the address that it examined. */
   readonly hostPolicy: HostPolicy;
-  /** This function gets each request that the policy refused. The capture then stops with a failure. */
+  /** This function gets each request that the policy refused. The request got no connection. */
   readonly onHostRefusal: (refusal: ProxyRefusal) => void;
 }
 
@@ -112,8 +112,11 @@ export interface PublicCaptureOptions {
  *   network, the capture gives a failure and opens no window. A lookup that fails does not stop the capture.
  * - Then `run` gets a guard for each request of the browser. The guard examines the address that the connection uses.
  *   Thus a redirect, a part of the page and a later DNS answer cannot reach a local address.
- * - A refused request stops the capture, and the failure names the host. The person gets no picture with a hole.
- * - A DNS filter answers `0.0.0.0` for a name that it blocks. That request gets no connection, and the capture continues.
+ * - A capture that gives the last address of its page fails when the policy refused the host of that address. A refused
+ *   part of the page only leaves a hole in the picture. Many pages have a part that a hosts file sends to `127.0.0.1`.
+ * - A capture that gives no address fails at each refused host, because nobody can tell a page from a part. The names
+ *   that a DNS filter blocks with `0.0.0.0` do not count.
+ * - The failure names the host.
  */
 export function publicCapture(run: GuardedCapture, { resolve, allow }: PublicCaptureOptions): StoppableCapture {
   return async (url, size, signal) => {
@@ -121,8 +124,11 @@ export function publicCapture(run: GuardedCapture, { resolve, allow }: PublicCap
     const first = hostRefusal(url) ?? (await nameRefusal(new URL(url).hostname, resolve));
     if (first !== undefined) return failure(first);
     const filtered = new Set<string>();
-    const stop = new AbortController();
-    let refused: string | undefined;
+    const refused = new Set<string>();
+    const refusal = (hostname: string): CaptureResult =>
+      failure(`A still picture shows only a public site. The page asked for the host ${hostname}, which is not public.`);
+    /** This function gives the first refused host that no DNS filter blocks. */
+    const firstRefused = (): string | undefined => [...refused].find((each) => !filtered.has(each));
     const guard: CaptureGuard = {
       hostPolicy: createHostPolicy({
         ...(allow === undefined ? {} : { allow }),
@@ -133,20 +139,23 @@ export function publicCapture(run: GuardedCapture, { resolve, allow }: PublicCap
           return found;
         },
       }),
-      onHostRefusal: (refusal) => {
-        const hostname = refusedHost(refusal);
-        if (refused !== undefined || filtered.has(hostname)) return;
-        refused = `A still picture shows only a public site. The page asked for the host ${hostname}, which is not public.`;
-        stop.abort(new Error(refused));
-      },
+      onHostRefusal: (each) => void refused.add(refusedHost(each)),
     };
+    let result: CaptureResult;
     try {
-      const result = await run(url, size, AbortSignal.any([signal, stop.signal]), guard);
-      return refused === undefined ? result : failure(refused);
+      result = await run(url, size, signal, guard);
     } catch (error) {
-      if (refused !== undefined) return failure(refused);
-      throw error;
+      const host = firstRefused();
+      if (host === undefined) throw error;
+      return refusal(host);
     }
+    if (result.ok && result.url !== undefined) {
+      const { hostname } = new URL(result.url);
+      return refused.has(hostname) ? refusal(hostname) : result;
+    }
+    // A time limit or a crash has its own reason
+    const host = result.ok || result.reason === "network" ? firstRefused() : undefined;
+    return host === undefined ? result : refusal(host);
   };
 }
 

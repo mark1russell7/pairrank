@@ -216,18 +216,54 @@ describe("the guard of publicCapture", () => {
     }
   });
 
-  it("aborts the signal of the run at the first refusal, also when the run then throws", async () => {
-    const reasons: unknown[] = [];
-    const throwing: GuardedCapture = async (_url, _size, inner, { onHostRefusal }) => {
+  it("keeps the picture with a refused part, and refuses a refused page, when the capture gives the address of its page", async () => {
+    const addressed: GuardedCapture = async (url, _size, _signal, { hostPolicy, onHostRefusal }) => {
+      const proxy = await startPolicyProxy({ policy: hostPolicy, onRefusal: onHostRefusal });
+      try {
+        return { ok: true, picture: PICTURE, url: (await loadThrough(proxy.url, url)).url };
+      } finally {
+        await proxy.close();
+      }
+    };
+    for (const { name, url, part } of trap.cases) {
+      const before = trap.reached();
+      const result = await publicCapture(addressed, { resolve: trap.resolver(), allow: trap.allow })(url, size, signal);
+      expect(trap.reached() - before, name).toBe(0);
+      expect(result, name).toMatchObject(part ? { ok: true, url } : { ok: false, detail: expect.stringContaining("which is not public") });
+    }
+  });
+
+  it("refuses a page that a DNS filter blocks after a redirect", async () => {
+    const resolve: HostResolver = async (hostname) => [{ address: hostname === "tracker.example" ? "0.0.0.0" : "93.184.215.14", family: 4 }];
+    const redirected: GuardedCapture = async (_url, _size, _signal, { hostPolicy, onHostRefusal }) => {
+      const proxy = await startPolicyProxy({ policy: hostPolicy, onRefusal: onHostRefusal });
+      const { url } = await loadThrough(proxy.url, "http://tracker.example/");
+      await proxy.close();
+      return { ok: true, picture: PICTURE, url };
+    };
+    const detail = "A still picture shows only a public site. The page asked for the host tracker.example, which is not public.";
+    expect(await publicCapture(redirected, { resolve })("https://a.example/", size, signal)).toEqual({ ok: false, reason: "network", detail });
+  });
+
+  it("keeps the reason of a time limit, and names the refused host in place of a network failure", async () => {
+    const resolve: HostResolver = async () => [{ address: "93.184.215.14", family: 4 }];
+    const failing = (reason: "timeout" | "network"): GuardedCapture => async (_url, _size, _signal, { onHostRefusal }) => {
+      onHostRefusal({ method: "CONNECT", target: "127.0.0.1:443", reason: "" });
+      return { ok: false, reason, detail: "own" };
+    };
+    expect(await publicCapture(failing("timeout"), { resolve })("https://a.example/", size, signal)).toEqual({ ok: false, reason: "timeout", detail: "own" });
+    expect(await publicCapture(failing("network"), { resolve })("https://a.example/", size, signal)).toMatchObject({ detail: expect.stringContaining("the host 127.0.0.1") });
+  });
+
+  it("names the first refused host when the run throws, and gives the error of a run with no refusal", async () => {
+    const throwing: GuardedCapture = async (_url, _size, _signal, { onHostRefusal }) => {
       onHostRefusal({ method: "CONNECT", target: "[::1]:443", reason: "" });
       onHostRefusal({ method: "GET", target: "http://10.0.0.1/x", reason: "" });
-      reasons.push(inner.reason);
       throw new Error("The browser stopped.");
     };
     const resolve: HostResolver = async () => [{ address: "93.184.215.14", family: 4 }];
     const detail = "A still picture shows only a public site. The page asked for the host [::1], which is not public.";
     expect(await publicCapture(throwing, { resolve })("https://a.example/", size, signal)).toEqual({ ok: false, reason: "network", detail });
-    expect(reasons).toEqual([new Error(detail)]);
     const broken: GuardedCapture = async () => Promise.reject(new Error("No browser."));
     await expect(publicCapture(broken, { resolve })("https://a.example/", size, signal)).rejects.toThrow("No browser.");
   });

@@ -84,8 +84,8 @@ Each GitHub release `desktop-v<version>` of this repository has an installer for
 - The rules of the app are pure functions in `src/index.ts`. The tests examine them with no Electron process.
 - When a view crashes, or a site refuses the view, the slot shows a still picture of the site. A capture has the rules of the views.
 - A capture shows only a public site. The policy examines the real address of each request: the page, each redirect and each part of the page.
-- A refused request stops the capture, and the slot names the host. A later DNS answer cannot change the address.
-- A capture gets the cookies of the site from the views, and it changes no cookie of the views.
+- A refused page gives no picture, and the slot names the host. A refused part of a page leaves a hole in the picture. A later DNS answer cannot change the address.
+- A capture gets a copy of the cookies of the views, and it changes no cookie of the views.
 - A capture does not use the proxy settings of the system. On a network that needs a proxy, the slot tells the failure.
 - `pnpm e2e` starts the built app with two local sites. It opens the Look screen and the duel, and examines the height of each slot.
 - Then `pnpm e2e` examines the lock and the tabs with a local site: a redirect, a stopped link, a stopped window, Back, a tab and "Add this page". A click of the mouse soon after a load also stops the link.

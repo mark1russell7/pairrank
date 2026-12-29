@@ -11,6 +11,8 @@ import type { HostResolver } from "@procedures/http";
 export interface TrapCase {
   readonly name: string;
   readonly url: string;
+  /** True when only a part of the page asks for the trap. A capture that knows the address of its page then gives a picture. */
+  readonly part: boolean;
 }
 
 /** The servers of the capture tests. */
@@ -82,10 +84,10 @@ export async function captureTrap(color = "rgb(0, 128, 255)"): Promise<CaptureTr
     allow: [new URL(origin).host],
     safe: `${origin}/`,
     cases: [
-      { name: "a redirect", url: `${origin}/redirect` },
-      { name: "a part of the page", url: `${origin}/address` },
-      { name: "a part of the page with a second DNS answer", url: `${origin}/name` },
-      { name: "a page with a second DNS answer", url: `http://${REBIND}:${trapPort}/` },
+      { name: "a redirect", url: `${origin}/redirect`, part: false },
+      { name: "a part of the page", url: `${origin}/address`, part: true },
+      { name: "a part of the page with a second DNS answer", url: `${origin}/name`, part: true },
+      { name: "a page with a second DNS answer", url: `http://${REBIND}:${trapPort}/`, part: false },
     ],
     resolver: () => {
       let first = true;
@@ -105,8 +107,9 @@ export async function captureTrap(color = "rgb(0, 128, 255)"): Promise<CaptureTr
   };
 }
 
-/** The end of a load of `loadThrough`: the status and the text of the last page. */
+/** The end of a load of `loadThrough`: the address, the status and the text of the last page. */
 export interface LoadedPage {
+  readonly url: string;
   readonly status: number;
   readonly body: string;
 }
@@ -119,7 +122,7 @@ function get(proxy: string, url: string): Promise<LoadedPage & { readonly locati
       let body = "";
       response.setEncoding("utf8");
       response.on("data", (text: string) => (body += text));
-      response.on("end", () => resolve({ status: response.statusCode ?? 0, body, location: response.headers.location }));
+      response.on("end", () => resolve({ url, status: response.statusCode ?? 0, body, location: response.headers.location }));
       response.on("error", reject);
     });
     outgoing.on("error", reject);
@@ -135,5 +138,5 @@ export async function loadThrough(proxy: string, url: string): Promise<LoadedPag
   let page = await get(proxy, url);
   for (let hops = 0; page.location !== undefined && hops < 5; hops += 1) page = await get(proxy, new URL(page.location, url).href);
   for (const [, source] of page.body.matchAll(/<img src="([^"]+)"/g)) if (source !== undefined) await get(proxy, source);
-  return { status: page.status, body: page.body };
+  return { url: page.url, status: page.status, body: page.body };
 }

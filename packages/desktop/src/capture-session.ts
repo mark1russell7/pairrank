@@ -8,6 +8,7 @@
  *   Electron keeps each session until the app stops.
  * - The proxy and the data of the session go away at the end of the capture.
  */
+import { errorMessage } from "@mark1russell7/text";
 import type { CaptureResult, PictureSize } from "@pairrank/surfaces";
 import type { GuardedCapture } from "@pairrank/host/pictures";
 import { type PolicyProxy, startPolicyProxy } from "@procedures/http";
@@ -40,16 +41,19 @@ async function route(target: Session, proxy: PolicyProxy): Promise<void> {
   }
 }
 
-/** This function copies the cookies that `from` sends to the site. Thus the picture shows the site as its view does, also after a login. */
-async function copyCookies(from: Session, to: Session, url: string): Promise<void> {
-  const cookies = await from.cookies.get({ url });
-  const copies = cookies.map(({ name, value, domain, hostOnly, path, secure, httpOnly, sameSite, expirationDate }) =>
+/**
+ * This function copies the cookies of `from`. Thus the picture shows the site as its view does, also after a login. It
+ * copies the cookies of each host, because a site can redirect to another host. Chromium sends each cookie only to its host.
+ */
+async function copyCookies(from: Session, to: Session): Promise<void> {
+  const cookies = await from.cookies.get({});
+  const copies = cookies.map(({ name, value, domain = "", hostOnly, path, secure, httpOnly, sameSite, expirationDate }) =>
     to.cookies.set({
-      url,
+      url: `${secure === true ? "https" : "http"}://${domain.replace(/^\./, "")}${path ?? "/"}`,
       name,
       value,
       sameSite,
-      ...(domain === undefined || hostOnly === true ? {} : { domain }),
+      ...(hostOnly === true ? {} : { domain }),
       ...(path === undefined ? {} : { path }),
       ...(secure === undefined ? {} : { secure }),
       ...(httpOnly === undefined ? {} : { httpOnly }),
@@ -68,9 +72,12 @@ async function clear(target: Session): Promise<void> {
 
 /**
  * This function gives a capture whose requests all go through the guard of `publicCapture`. The proxy operates only
- * during the capture. The function `sites` gives the session of the site views, which has the cookies of the sites.
+ * during the capture.
+ *
+ * @param sites - This function gives the session of the site views, which has the cookies of the sites.
+ * @param log - This function gets a message when the data of a session stays.
  */
-export function policyCapture(run: WindowCapture, sites: () => Session): GuardedCapture {
+export function policyCapture(run: WindowCapture, sites: () => Session, log: (message: string) => void): GuardedCapture {
   const free: CaptureSession[] = [];
   let count = 0;
   const take = (): CaptureSession => {
@@ -89,7 +96,7 @@ export function policyCapture(run: WindowCapture, sites: () => Session): Guarded
       const proxy = await startPolicyProxy({ policy: hostPolicy, onRefusal: onHostRefusal });
       try {
         await route(own.session, proxy);
-        await copyCookies(sites(), own.session, url);
+        await copyCookies(sites(), own.session);
         return await run(url, size, signal, own.partition);
       } finally {
         await proxy.close();
@@ -98,7 +105,7 @@ export function policyCapture(run: WindowCapture, sites: () => Session): Guarded
       // The result does not wait for the clean session. A session that does not get clean is not used again
       void clear(own.session).then(
         () => free.push(own),
-        () => undefined,
+        (error: unknown) => log(`the data of the session ${own.partition} stays until the app stops: ${errorMessage(error)}`),
       );
     }
   };
