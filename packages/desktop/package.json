@@ -36,8 +36,9 @@
     "@pairrank/store": "workspace:*",
     "@pairrank/surfaces": "workspace:*",
     "@pairrank/ui": "workspace:*",
-    "@procedures/client": "^0.55.2",
-    "@procedures/peer": "^0.55.2",
+    "@procedures/client": "^0.77.0",
+    "@procedures/http": "^0.77.0",
+    "@procedures/peer": "^0.77.0",
     "electron-updater": "^6.8.11",
     "polite-crawler": "^0.8.0"
   }

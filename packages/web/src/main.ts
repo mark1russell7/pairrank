@@ -27,8 +27,8 @@ const file = process.env["PAIRRANK_STORE"] ?? join(homedir(), ".pairrank", STORE
 mkdirSync(dirname(file), { recursive: true });
 const store = openStore(file);
 const page = join(dirname(fileURLToPath(import.meta.url)), "..", "build", "page");
-// A capture refuses a host name with an address on this computer or on the local network
-const pictures = capturePool(publicCapture(headlessCapture({ render: renderScreenshotBytes, timeoutMs: LOAD_TIMEOUT_MS }), systemResolver), MAX_CAPTURES);
+// Each request of a capture refuses an address on this computer or on the local network
+const pictures = capturePool(publicCapture(headlessCapture({ render: renderScreenshotBytes, timeoutMs: LOAD_TIMEOUT_MS }), { resolve: systemResolver }), MAX_CAPTURES);
 
 const running = await runProcedureHost({
   name: "pairrank-web",

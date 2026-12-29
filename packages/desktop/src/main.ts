@@ -18,14 +18,16 @@
  */
 import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { isIP } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pairrankModule } from "@pairrank/host";
 import { bookmarksModule } from "@pairrank/host/bookmarks";
-import { type AddressLookup, MAX_CAPTURES, capturePool, picturesModule, publicCapture } from "@pairrank/host/pictures";
+import { MAX_CAPTURES, capturePool, picturesModule, publicCapture } from "@pairrank/host/pictures";
 import { openStore } from "@pairrank/store";
 import { applyCommand, parseCommand } from "@pairrank/surfaces";
 import { PortTransport, ProcedureServer, createRegistry, electronPortOf } from "@procedures/client";
+import type { HostResolver } from "@procedures/http";
 import { contentTypeOf } from "@procedures/peer";
 import { BrowserWindow, MessageChannelMain, app, dialog, protocol, session } from "electron";
 import electronUpdater from "electron-updater";
@@ -46,11 +48,12 @@ import {
   moveOldLog,
   pageFile,
   pageUrlOf,
-  refuseDownloads,
+  restrictSession,
   showWhenReady,
   windowOptions,
 } from "./index.ts";
 import { electronCapture } from "./capture.ts";
+import { policyCapture } from "./capture-session.ts";
 import { diskLogFiles } from "./disk-log.ts";
 import { startUpdates } from "./updates.ts";
 import { siteViews } from "./views.ts";
@@ -110,13 +113,9 @@ async function serveFile(request: Request): Promise<Response> {
 
 async function start(): Promise<void> {
   // The page and the sites ask for no permission: the camera, the microphone, the notifications and the others get no.
-  // They also download no file. The captures use the session of the sites.
+  // They also download no file.
   const sites = session.fromPartition(SITE_PARTITION);
-  for (const each of [session.defaultSession, sites]) {
-    each.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-    each.setPermissionCheckHandler(() => false);
-    refuseDownloads(each);
-  }
+  for (const each of [session.defaultSession, sites]) restrictSession(each);
   protocol.handle(PAGE_SCHEME, serveFile);
 
   // The log of an earlier development run moves into the folder of the data once. A failed move stops the app before
@@ -128,11 +127,12 @@ async function start(): Promise<void> {
   const store = openStore(place.kind === "memory" ? ":memory:" : place.file);
   app.on("will-quit", () => store.close());
   const bookmarks = bookmarksModule();
-  // A capture refuses a host name with an address on this computer or on the local network. The lookup uses the
-  // resolver of the session of the sites, which the load of the capture also uses.
-  const lookup: AddressLookup = async (hostname) => (await sites.resolveHost(hostname)).endpoints;
+  // Each request of a capture refuses an address on this computer or on the local network. The addresses come from the
+  // resolver of the session of the sites, as in the views.
+  const resolve: HostResolver = async (hostname) =>
+    (await sites.resolveHost(hostname)).endpoints.map(({ address }) => ({ address, family: isIP(address) === 6 ? 6 : 4 }));
   const capture = electronCapture({ timeoutMs: LOAD_TIMEOUT_MS, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY });
-  const pictures = capturePool(publicCapture(capture, lookup), MAX_CAPTURES);
+  const pictures = capturePool(publicCapture(policyCapture(capture, () => sites), { resolve }), MAX_CAPTURES);
   const registry = createRegistry(pairrankModule(store, { key: canonicalUrl }), bookmarks, picturesModule(pictures.capture));
   const server = new ProcedureServer({ registry, autoRegister: true });
 

@@ -1,7 +1,9 @@
 import { type CaptureResult, MAX_URL, type PictureSize } from "@pairrank/surfaces";
 import { callerOf } from "@procedures/client";
-import { describe, expect, it } from "vitest";
-import { type AddressLookup, REPLACED, STOPPED, type StoppableCapture, capturePool, hostRefusal, picturesModule, publicCapture } from "./pictures.ts";
+import { type HostResolver, startPolicyProxy } from "@procedures/http";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type GuardedCapture, REPLACED, STOPPED, type StoppableCapture, capturePool, hostRefusal, picturesModule, publicCapture } from "./pictures.ts";
+import { type CaptureTrap, POLICY_OFF, captureTrap, loadThrough } from "./testing.ts";
 
 const size: PictureSize = { w: 1280, h: 800 };
 const PICTURE = "data:image/jpeg;base64,/9j/";
@@ -138,11 +140,12 @@ describe("publicCapture", () => {
 
   it("captures a name with only public addresses, and refuses a name with an address that is not public", async () => {
     const asked: string[] = [];
-    const lookup: AddressLookup = async (hostname) => {
+    const resolve: HostResolver = async (hostname) => {
       asked.push(hostname);
-      return hostname === "a.example" ? [{ address: "93.184.215.14" }] : [{ address: "93.184.215.14" }, { address: "10.0.0.7" }];
+      const open = { address: "93.184.215.14", family: 4 } as const;
+      return hostname === "a.example" ? [open] : [open, { address: "10.0.0.7", family: 4 }];
     };
-    const capture = publicCapture(picture, lookup);
+    const capture = publicCapture(picture, { resolve });
     expect(await capture("https://a.example/", size, signal)).toEqual({ ok: true, picture: PICTURE });
     expect(await capture("https://inside.example/", size, signal)).toEqual({
       ok: false,
@@ -154,17 +157,93 @@ describe("publicCapture", () => {
 
   it("refuses a local host with no lookup, looks up no IP address, and captures when the lookup fails", async () => {
     const asked: string[] = [];
-    const lookup: AddressLookup = async (hostname) => {
+    const resolve: HostResolver = async (hostname) => {
       asked.push(hostname);
       throw new Error("ENOTFOUND");
     };
-    const capture = publicCapture(picture, lookup);
+    const capture = publicCapture(picture, { resolve });
     expect(await capture("http://localhost:3000/", size, signal)).toMatchObject({ ok: false, reason: "network" });
     expect(await capture("http://192.168.1.1/", size, signal)).toMatchObject({ ok: false, reason: "network" });
     expect(await capture("http://8.8.8.8/", size, signal)).toEqual({ ok: true, picture: PICTURE });
     expect(asked).toEqual([]);
     expect(await capture("https://gone.example/", size, signal)).toEqual({ ok: true, picture: PICTURE });
     expect(asked).toEqual(["gone.example"]);
+  });
+});
+
+describe("the guard of publicCapture", () => {
+  let trap: CaptureTrap;
+  beforeAll(async () => {
+    trap = await captureTrap();
+  });
+  afterAll(() => trap.close());
+
+  const signal = new AbortController().signal;
+  /** A capture that loads the page through a policy proxy, as the browser of a host does. */
+  const browser: GuardedCapture = async (url, _size, _signal, { hostPolicy, onHostRefusal }) => {
+    const proxy = await startPolicyProxy({ policy: hostPolicy, onRefusal: onHostRefusal });
+    try {
+      const { status } = await loadThrough(proxy.url, url);
+      return { ok: true, picture: PICTURE, title: String(status) };
+    } finally {
+      await proxy.close();
+    }
+  };
+
+  it("captures the public page", async () => {
+    const capture = publicCapture(browser, { resolve: trap.resolver(), allow: trap.allow });
+    expect(await capture(trap.safe, size, signal)).toEqual({ ok: true, picture: PICTURE, title: "200" });
+  });
+
+  it("stops each case before it reaches the local server, and names the host", async () => {
+    for (const { name, url } of trap.cases) {
+      const before = trap.reached();
+      const result = await publicCapture(browser, { resolve: trap.resolver(), allow: trap.allow })(url, size, signal);
+      expect(trap.reached() - before, name).toBe(0);
+      expect(result, name).toEqual({
+        ok: false,
+        reason: "network",
+        detail: expect.stringMatching(/^A still picture shows only a public site\. The page asked for the host (127\.0\.0\.1|rebind\.example), which is not public\.$/),
+      });
+    }
+  });
+
+  it("reaches the local server in each case with the policy off, so the cases are real", async () => {
+    for (const { name, url } of trap.cases) {
+      const before = trap.reached();
+      expect(await publicCapture(browser, { resolve: trap.resolver(), allow: POLICY_OFF })(url, size, signal), name).toMatchObject({ ok: true });
+      expect(trap.reached() - before, name).toBeGreaterThan(0);
+    }
+  });
+
+  it("aborts the signal of the run at the first refusal, also when the run then throws", async () => {
+    const reasons: unknown[] = [];
+    const throwing: GuardedCapture = async (_url, _size, inner, { onHostRefusal }) => {
+      onHostRefusal({ method: "CONNECT", target: "[::1]:443", reason: "" });
+      onHostRefusal({ method: "GET", target: "http://10.0.0.1/x", reason: "" });
+      reasons.push(inner.reason);
+      throw new Error("The browser stopped.");
+    };
+    const resolve: HostResolver = async () => [{ address: "93.184.215.14", family: 4 }];
+    const detail = "A still picture shows only a public site. The page asked for the host [::1], which is not public.";
+    expect(await publicCapture(throwing, { resolve })("https://a.example/", size, signal)).toEqual({ ok: false, reason: "network", detail });
+    expect(reasons).toEqual([new Error(detail)]);
+    const broken: GuardedCapture = async () => Promise.reject(new Error("No browser."));
+    await expect(publicCapture(broken, { resolve })("https://a.example/", size, signal)).rejects.toThrow("No browser.");
+  });
+
+  it("keeps the picture when a DNS filter answers 0.0.0.0 for a part of the page", async () => {
+    const open = [{ address: "93.184.215.14", family: 4 }] as const;
+    const resolve: HostResolver = async (hostname) => (hostname === "ads.example" ? [{ address: "0.0.0.0", family: 4 }, { address: "::", family: 6 }] : open);
+    const statuses: number[] = [];
+    const filtered: GuardedCapture = async (_url, _size, _signal, { hostPolicy, onHostRefusal }) => {
+      const proxy = await startPolicyProxy({ policy: hostPolicy, onRefusal: onHostRefusal });
+      statuses.push((await loadThrough(proxy.url, "http://ads.example/ad.js")).status);
+      await proxy.close();
+      return { ok: true, picture: PICTURE };
+    };
+    expect(await publicCapture(filtered, { resolve })("https://a.example/", size, signal)).toEqual({ ok: true, picture: PICTURE });
+    expect(statuses).toEqual([403]);
   });
 });
 

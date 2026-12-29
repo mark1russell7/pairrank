@@ -46,6 +46,19 @@ export function refuseDownloads(session: DownloadSession): void {
   });
 }
 
+/** The part of a session of Electron that `restrictSession` uses. */
+export interface RestrictedSession extends DownloadSession {
+  setPermissionRequestHandler(handler: (contents: unknown, permission: unknown, callback: (granted: boolean) => void) => void): void;
+  setPermissionCheckHandler(handler: () => boolean): void;
+}
+
+/** This function makes a session refuse each permission and each download: the camera, the microphone, the notifications and the others. */
+export function restrictSession(session: RestrictedSession): void {
+  session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  session.setPermissionCheckHandler(() => false);
+  refuseDownloads(session);
+}
+
 /**
  * The content security policy of each file of the page. The page loads only its own scripts and styles. It has no
  * inline script and no connection to a server.
@@ -140,9 +153,10 @@ export const CAPTURE_FRAME_RATE = 10;
 
 /**
  * This function gives the options of the window of a capture. The window renders off the screen, with the options and
- * the session of the views of the sites. It has no place in the taskbar, and it cannot get the keys.
+ * the rules of the views of the sites, in the session `partition`. It has no place in the taskbar, and it cannot get
+ * the keys.
  */
-export function captureWindowOptions(size: { readonly w: number; readonly h: number }): BrowserWindowConstructorOptions {
+export function captureWindowOptions(size: { readonly w: number; readonly h: number }, partition: string): BrowserWindowConstructorOptions {
   return {
     width: size.w,
     height: size.h,
@@ -150,7 +164,7 @@ export function captureWindowOptions(size: { readonly w: number; readonly h: num
     show: false,
     skipTaskbar: true,
     focusable: false,
-    webPreferences: { ...siteViewPreferences(), offscreen: true },
+    webPreferences: { ...siteViewPreferences(), partition, offscreen: true },
   };
 }
 

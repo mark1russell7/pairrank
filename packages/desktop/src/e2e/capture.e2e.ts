@@ -5,6 +5,8 @@
  * - A page gives a JPEG picture with the color of the page, its title and its address after a redirect.
  * - A closed port gives the reason `refused`, and a page with no answer gives `timeout`.
  * - A new capture in a full pool stops the oldest capture.
+ * - The capture of `main.ts` loads pages that ask for a server of this computer. They use a redirect, a part of the page
+ *   and a second DNS answer. No request reaches that server. With the policy off, each one does, so the pages are real.
  *
  * After the checks, no window of a capture stays open. `tsdown -c tsdown.e2e.config.ts` builds this file, and CI starts it with
  * `pnpm --filter @pairrank/desktop e2e`.
@@ -15,11 +17,13 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { REPLACED, capturePool } from "@pairrank/host/pictures";
+import { REPLACED, type StoppableCapture, capturePool, publicCapture } from "@pairrank/host/pictures";
+import { POLICY_OFF, captureTrap } from "@pairrank/host/testing";
 import { type CaptureResult, PICTURE_SIZE } from "@pairrank/surfaces";
-import { BrowserWindow, app, nativeImage } from "electron";
+import { BrowserWindow, app, nativeImage, session } from "electron";
 import { electronCapture } from "../capture.ts";
-import { PAINT_DELAY_MS, PICTURE_QUALITY } from "../index.ts";
+import { policyCapture } from "../capture-session.ts";
+import { PAINT_DELAY_MS, PICTURE_QUALITY, SITE_PARTITION } from "../index.ts";
 
 /** The color of the page of the check, as red, green and blue. */
 const COLOR = [0x33, 0x66, 0xcc] as const;
@@ -77,13 +81,53 @@ function centerOf(picture: string): { width: number; rgb: [number, number, numbe
 const describe = (result: CaptureResult): string => (result.ok ? `a picture of ${result.picture.length} characters` : `${result.reason}: ${result.detail ?? ""}`);
 
 /** The time limit of the whole check. A hang then fails the check, and CI does not wait for the limit of the job. */
-const CHECK_LIMIT_MS = 120_000;
+const CHECK_LIMIT_MS = 180_000;
+
+/** This function tells if a picture has the color at its center. */
+const hasColor = (rgb: readonly number[]): boolean => rgb.every((channel, index) => Math.abs(channel - (COLOR[index] ?? 0)) <= TOLERANCE);
+
+/**
+ * This function examines the policy of the captures of `main.ts`. The public page gives its picture, with the cookie of
+ * the site view. Each page that asks for the local server gives a clear refusal, and the server gets no connection.
+ */
+async function policyChecks(): Promise<void> {
+  const trap = await captureTrap(`rgb(${COLOR.join(",")})`);
+  try {
+    const sites = session.fromPartition(SITE_PARTITION);
+    await sites.cookies.set({ url: trap.safe, name: "login", value: "1" });
+    const run = policyCapture(electronCapture({ timeoutMs: 15_000, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY }), () => sites);
+    const take = (url: string, allow: readonly string[]) => publicCapture(run, { resolve: trap.resolver(), allow })(url, PICTURE_SIZE, new AbortController().signal);
+
+    const shown = await take(trap.safe, trap.allow);
+    say(`the public page through the policy: ${describe(shown)}`);
+    check(shown.ok && hasColor(centerOf(shown.picture).rgb), "the capture through the policy gives the picture of a public page");
+    check(trap.cookies() === "login=1", "the capture has the cookie of the site view");
+
+    for (const { name, url } of trap.cases) {
+      const before = trap.reached();
+      const result = await take(url, trap.allow);
+      const reached = trap.reached() - before;
+      say(`${name}: ${reached} connections to the local server, and ${describe(result)}`);
+      check(reached === 0, `${name} does not reach the local server`);
+      check(!result.ok && (result.detail ?? "").includes("which is not public"), `${name} gives a clear refusal`);
+      await take(url, POLICY_OFF);
+      check(trap.reached() > before, `${name} reaches the local server with the policy off, so the case is real`);
+    }
+  } finally {
+    await trap.close();
+  }
+}
 
 /** This function does each check. It gives the exit code of the check. */
 async function checks(): Promise<number> {
   await new Promise<void>((done) => sites.listen(0, "127.0.0.1", done));
   const origin = `http://127.0.0.1:${(sites.address() as AddressInfo).port}`;
-  const capture = electronCapture({ timeoutMs: 15_000, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY });
+  // These checks examine the window only, so its session has no proxy and it loads the local sites
+  const windowOf = (timeoutMs: number): StoppableCapture => {
+    const run = electronCapture({ timeoutMs, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY });
+    return (url, size, signal) => run(url, size, signal, "capture-check");
+  };
+  const capture = windowOf(15_000);
   const never = new AbortController().signal;
 
   const shown = await capture(`${origin}/old`, PICTURE_SIZE, never);
@@ -95,17 +139,14 @@ async function checks(): Promise<number> {
     const { width, rgb } = centerOf(shown.picture);
     say(`the picture is ${width} px wide, and its center is rgb(${rgb.join(", ")})`);
     check(width > 0 && width <= PICTURE_SIZE.w, "the picture is at most as wide as the window");
-    check(
-      rgb.every((channel, index) => Math.abs(channel - (COLOR[index] ?? 0)) <= TOLERANCE),
-      "the picture has the color of the page",
-    );
+    check(hasColor(rgb), "the picture has the color of the page");
   }
 
   const refused = await capture(`http://127.0.0.1:${await closedPort()}/`, PICTURE_SIZE, never);
   say(`a closed port: ${describe(refused)}`);
   check(!refused.ok && refused.reason === "refused", "a closed port gives the reason refused");
 
-  const slow = await electronCapture({ timeoutMs: 1500, paintDelayMs: PAINT_DELAY_MS, quality: PICTURE_QUALITY })(`${origin}/hang`, PICTURE_SIZE, never);
+  const slow = await windowOf(1500)(`${origin}/hang`, PICTURE_SIZE, never);
   say(`no answer: ${describe(slow)}`);
   check(!slow.ok && slow.reason === "timeout", "a page with no answer gives the reason timeout");
 
@@ -113,6 +154,8 @@ async function checks(): Promise<number> {
   const [first, second] = await Promise.all([pool.capture(`${origin}/hang`, PICTURE_SIZE), pool.capture(`${origin}/`, PICTURE_SIZE)]);
   say(`the pool: ${describe(first)}, then ${describe(second)}`);
   check(!first.ok && first.detail === REPLACED && second.ok, "a new capture in a full pool stops the oldest capture");
+
+  await policyChecks();
 
   check(BrowserWindow.getAllWindows().length === 0, "no window of a capture stays open");
   say("The capture check passed.");

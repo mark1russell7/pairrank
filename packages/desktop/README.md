@@ -66,6 +66,7 @@ Each GitHub release `desktop-v<version>` of this repository has an installer for
 | Main | `src/main.ts` | It opens the log, serves the procedures of `@pairrank/host` and holds one view for each site. |
 | Main | `@pairrank/host/bookmarks` | It finds the bookmarks files of the Chrome profiles, and reads only those files. The page cannot give a path. |
 | Main | `src/capture.ts`, `@pairrank/host/pictures` | It loads a site in a window off the screen, and gives a still picture of it. At most two captures operate. |
+| Main | `src/capture-session.ts` | It gives each capture a session of its own, and sends each request of the session through the policy proxy of `@procedures/http`. |
 | Main | `src/data.ts`, `src/disk-log.ts` | It sets the folder of the data, and moves the log of an earlier development run into it once. |
 | Main | `src/updates.ts` | It looks for an update of the installed app, and installs it when the app closes. |
 | Preload | `src/preload.ts` | It gives the page the two message ports of the main process, and nothing more. |
@@ -82,6 +83,10 @@ Each GitHub release `desktop-v<version>` of this repository has an installer for
 - A click on a site gives the keys to the site. `Escape` gives the keys back to the app.
 - The rules of the app are pure functions in `src/index.ts`. The tests examine them with no Electron process.
 - When a view crashes, or a site refuses the view, the slot shows a still picture of the site. A capture has the rules of the views.
+- A capture shows only a public site. The policy examines the real address of each request: the page, each redirect and each part of the page.
+- A refused request stops the capture, and the slot names the host. A later DNS answer cannot change the address.
+- A capture gets the cookies of the site from the views, and it changes no cookie of the views.
+- A capture does not use the proxy settings of the system. On a network that needs a proxy, the slot tells the failure.
 - `pnpm e2e` starts the built app with two local sites. It opens the Look screen and the duel, and examines the height of each slot.
 - Then `pnpm e2e` examines the lock and the tabs with a local site: a redirect, a stopped link, a stopped window, Back, a tab and "Add this page". A click of the mouse soon after a load also stops the link.
-- Then `pnpm e2e` captures local sites. It examines the color of the picture, a redirect, a closed port, a page with no answer and the pool.
+- Then `pnpm e2e` captures local sites. It examines the color of the picture, a redirect, a closed port, a page with no answer and the pool. It also examines that no capture reaches a server of this computer.

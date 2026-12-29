@@ -37,6 +37,10 @@ class FakeContents extends EventEmitter {
   /** The picture of `capturePage`, or a promise of it. */
   capture: Promise<FakeImage> = Promise.resolve(new FakeImage(50));
   capturePage = vi.fn(() => this.capture);
+  webrtc = "";
+  setWebRTCIPHandlingPolicy(policy: string): void {
+    this.webrtc = policy;
+  }
   setAudioMuted(muted: boolean): void {
     this.muted = muted;
   }
@@ -97,7 +101,7 @@ const capture = electronCapture({ timeoutMs: 5_000, paintDelayMs: 600, quality: 
 
 /** This function starts a capture, and gives its result and its fake window. */
 function start(signal: AbortSignal = new AbortController().signal) {
-  const result = capture(SITE, SIZE, signal);
+  const result = capture(SITE, SIZE, signal, "captures-1");
   const window = windows.at(-1);
   if (window === undefined) throw new Error("no window");
   return { result, window, contents: window.webContents };
@@ -119,6 +123,7 @@ describe("electronCapture", () => {
   it("mutes the window, opens no other window, and loads only the site", () => {
     const { contents } = start();
     expect([contents.muted, contents.frameRate, contents.loads]).toEqual([true, CAPTURE_FRAME_RATE, [SITE]]);
+    expect(contents.webrtc).toBe("disable_non_proxied_udp");
     expect(contents.openHandler?.()).toEqual({ action: "deny" });
     expect(contents.navigate("https://a.example/next")).toBe(false);
     expect(contents.navigate("file:///C:/secret.txt")).toBe(true);
@@ -176,6 +181,14 @@ describe("electronCapture", () => {
     contents.emit("render-process-gone", {}, { reason: "crashed" });
     await expect(result).resolves.toEqual({ ok: false, reason: "refused", detail: "ERR_CONNECTION_REFUSED (-102)" });
     expect(window.destroyed).toBe(true);
+  });
+
+  it("gives network for the 502 of the policy proxy, and keeps each other status", async () => {
+    const { result, contents, window } = start();
+    contents.emit("did-navigate", {}, SITE, 404);
+    expect(window.destroyed).toBe(false);
+    contents.emit("did-navigate", {}, SITE, 502);
+    await expect(result).resolves.toEqual({ ok: false, reason: "network", detail: "The site gave no answer (502)." });
   });
 
   it("gives crashed when the page ends", async () => {

@@ -8,11 +8,25 @@ import { errorMessage } from "@mark1russell7/text";
 import { type Capture, type CaptureResult, MAX_URL, type PictureSize } from "@pairrank/surfaces";
 import { isWebUrl } from "@pairrank/input";
 import { type ProcedureModule, createProcedure, defineModule, typed } from "@procedures/client";
-import { isLocalName, isPublicAddress, parseAddress, specialClass } from "@procedures/http";
+import { type HostPolicy, type HostResolver, type ProxyRefusal, createHostPolicy, isLocalName, isPublicAddress, parseAddress, specialClass } from "@procedures/http";
 import { z } from "zod";
 
 /** A capture that a signal stops. When the signal stops it, the capture closes its window, and ends soon. */
 export type StoppableCapture = (url: string, size: PictureSize, signal: AbortSignal) => Promise<CaptureResult>;
+
+/** The rule for the requests of one capture. A host gives it to the program that loads the site. */
+export interface CaptureGuard {
+  /** The policy of each request: the page, each redirect and each part of the page. It pins the address that it examined. */
+  readonly hostPolicy: HostPolicy;
+  /** This function gets each request that the policy refused. The capture then stops with a failure. */
+  readonly onHostRefusal: (refusal: ProxyRefusal) => void;
+}
+
+/**
+ * A capture that sends each request through its guard. A pool does not accept it: only `publicCapture` gives a guard.
+ * Thus the types stop a host that captures with no policy.
+ */
+export type GuardedCapture = (url: string, size: PictureSize, signal: AbortSignal, guard: CaptureGuard) => Promise<CaptureResult>;
 
 /** The captures of a host. */
 export interface CapturePool {
@@ -80,26 +94,74 @@ export function hostRefusal(address: string, allow: readonly string[] = []): str
   return isLocalName(hostname) ? `A still picture shows only a public site. The host ${hostname} is a name of this computer or of the local network.` : undefined;
 }
 
-/**
- * This function gives the addresses of a host name. `systemResolver` of `@procedures/http` is one, and the session of
- * Electron gives another (`resolveHost`).
- */
-export type AddressLookup = (hostname: string) => Promise<readonly { readonly address: string }[]>;
+/** The options of `publicCapture`. */
+export interface PublicCaptureOptions {
+  /**
+   * The addresses of a host name. `systemResolver` of `@procedures/http` is one, and the session of Electron gives
+   * another (`resolveHost`).
+   */
+  readonly resolve: HostResolver;
+  /** The entries of `allow` of `createHostPolicy`. The default is none. Only a check with local sites gives them. */
+  readonly allow?: readonly string[] | undefined;
+}
 
 /**
- * This function gives a capture that first finds the addresses of the host name with `resolve`. When an address is on
- * this computer or on the local network, the capture gives a failure and opens no window. A lookup that fails does not
- * stop the capture: the browser finds the address again, and it gives its own failure.
+ * This function gives a capture that shows only a public site. It is the one place of the policy, for each host.
+ *
+ * - First it finds the addresses of the host name with `resolve`. When an address is on this computer or on the local
+ *   network, the capture gives a failure and opens no window. A lookup that fails does not stop the capture.
+ * - Then `run` gets a guard for each request of the browser. The guard examines the address that the connection uses.
+ *   Thus a redirect, a part of the page and a later DNS answer cannot reach a local address.
+ * - A refused request stops the capture, and the failure names the host. The person gets no picture with a hole.
+ * - A DNS filter answers `0.0.0.0` for a name that it blocks. That request gets no connection, and the capture continues.
  */
-export function publicCapture(run: StoppableCapture, resolve: AddressLookup): StoppableCapture {
+export function publicCapture(run: GuardedCapture, { resolve, allow }: PublicCaptureOptions): StoppableCapture {
   return async (url, size, signal) => {
-    const refusal = hostRefusal(url) ?? (await nameRefusal(new URL(url).hostname, resolve));
-    return refusal === undefined ? run(url, size, signal) : { ok: false, reason: "network", detail: refusal };
+    const failure = (detail: string): CaptureResult => ({ ok: false, reason: "network", detail });
+    const first = hostRefusal(url) ?? (await nameRefusal(new URL(url).hostname, resolve));
+    if (first !== undefined) return failure(first);
+    const filtered = new Set<string>();
+    const stop = new AbortController();
+    let refused: string | undefined;
+    const guard: CaptureGuard = {
+      hostPolicy: createHostPolicy({
+        ...(allow === undefined ? {} : { allow }),
+        resolve: async (hostname) => {
+          const found = await resolve(hostname);
+          if (found.length > 0 && found.every((each) => isNoAddress(each.address))) filtered.add(hostname);
+          else filtered.delete(hostname);
+          return found;
+        },
+      }),
+      onHostRefusal: (refusal) => {
+        const hostname = refusedHost(refusal);
+        if (refused !== undefined || filtered.has(hostname)) return;
+        refused = `A still picture shows only a public site. The page asked for the host ${hostname}, which is not public.`;
+        stop.abort(new Error(refused));
+      },
+    };
+    try {
+      const result = await run(url, size, AbortSignal.any([signal, stop.signal]), guard);
+      return refused === undefined ? result : failure(refused);
+    } catch (error) {
+      if (refused !== undefined) return failure(refused);
+      throw error;
+    }
   };
 }
 
+/** This function tells if an address is `0.0.0.0` or `::`, the answer of a DNS filter for a blocked name. */
+function isNoAddress(address: string): boolean {
+  return parseAddress(address)?.every((byte) => byte === 0) ?? false;
+}
+
+/** This function gives the host name of a refused request. The target of `CONNECT` is `host:port`, and another target is a URL. */
+function refusedHost({ method, target }: ProxyRefusal): string {
+  return new URL(method === "CONNECT" ? `http://${target}` : target).hostname;
+}
+
 /** This function gives the reason to refuse a host name with an address that is not public, or `undefined`. */
-async function nameRefusal(hostname: string, resolve: AddressLookup): Promise<string | undefined> {
+async function nameRefusal(hostname: string, resolve: HostResolver): Promise<string | undefined> {
   // An IP address has no name to find
   if (parseAddress(hostname) !== undefined) return undefined;
   let found: readonly { readonly address: string }[];
@@ -153,8 +215,8 @@ export function picturesModule(capture: Capture, options: PicturesOptions = {}):
       .output(typed<CaptureResult>())
       .meta({
         description: "Load a site out of the view of the user, and give a still picture of it",
-        // The site can set its cookies, as in the view of the site
-        effects: { reads: ["network"], writes: ["sites.session"], idempotent: false, destructive: false },
+        // Each capture has a session of its own, so the site changes no cookie of its view
+        effects: { reads: ["network"], writes: [], idempotent: false, destructive: false },
       })
       .handler(({ url, size }) => capture(url, size))
       .build(),
