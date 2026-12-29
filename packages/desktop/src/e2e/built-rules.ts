@@ -75,6 +75,5 @@ const rules = {
   sessions: { page: sessionRules(window.webContents.session), sites: sessionRules(view.webContents.session) },
   reasons,
 };
-console.log(JSON.stringify(rules));
-// The timer of the smoke run and the store of the app would hold the process
-process.exit(0);
+// The timers and the store of the app would hold the process, so it exits after the write of the line
+process.stdout.write(`${JSON.stringify(rules)}\n`, () => process.exit(0));
