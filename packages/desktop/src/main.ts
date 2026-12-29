@@ -17,10 +17,22 @@
  *   1 after a fault, or after 30 seconds with no message. CI uses it.
  */
 import { mkdirSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { isIP } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  PAGE_SCHEME,
+  PAGE_SCHEME_PRIVILEGES,
+  SHOW_TIMEOUT_MS,
+  allowsNavigation,
+  denyWindows,
+  pageHandler,
+  pageUrlOf,
+  refuseWebviews,
+  restrictNavigation,
+  showWhenReady,
+  windowOptions,
+} from "@mark1russell7/desktop";
 import { pairrankModule } from "@pairrank/host";
 import { bookmarksModule } from "@pairrank/host/bookmarks";
 import { MAX_CAPTURES, capturePool, picturesModule, publicCapture } from "@pairrank/host/pictures";
@@ -34,23 +46,16 @@ import electronUpdater from "electron-updater";
 import { canonicalUrl } from "polite-crawler/urls";
 import {
   APP_ID,
-  CONTENT_SECURITY_POLICY,
+  APP_WINDOW,
   LOAD_TIMEOUT_MS,
-  PAGE_SCHEME,
   PAINT_DELAY_MS,
   PICTURE_QUALITY,
-  SHOW_TIMEOUT_MS,
   SITE_PARTITION,
-  allowsNavigation,
   checksForUpdates,
   dataFolderOf,
   logPlaceOf,
   moveOldLog,
-  pageFile,
-  pageUrlOf,
   restrictSession,
-  showWhenReady,
-  windowOptions,
 } from "./index.ts";
 import { electronCapture } from "./capture.ts";
 import { policyCapture } from "./capture-session.ts";
@@ -82,7 +87,7 @@ function stop(code: number, why: string): void {
 }
 
 // The scheme of the page is a standard and secure scheme, as https is. Electron needs this before the app is ready.
-protocol.registerSchemesAsPrivileged([{ scheme: PAGE_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+protocol.registerSchemesAsPrivileged([PAGE_SCHEME_PRIVILEGES]);
 
 // A helper process of Electron that stops is a cause of a fault that the person sees, so the terminal tells it
 app.on("child-process-gone", (_event, details) => {
@@ -91,32 +96,19 @@ app.on("child-process-gone", (_event, details) => {
 
 // The window of the app stays at the origin of its page. The views of the sites have their own rules (views.ts).
 app.on("web-contents-created", (_event, contents) => {
-  contents.on("will-attach-webview", (event) => event.preventDefault());
+  refuseWebviews(contents);
   if (contents.session !== session.defaultSession) return;
-  contents.setWindowOpenHandler(() => ({ action: "deny" }));
-  contents.on("will-navigate", (event, url) => {
-    if (!allowsNavigation(page, url)) event.preventDefault();
-  });
+  denyWindows(contents);
+  restrictNavigation(contents, (url) => allowsNavigation(page, url));
 });
-
-/** This function serves the files of the page, with the content security policy. */
-async function serveFile(request: Request): Promise<Response> {
-  const file = pageFile(join(build, "page"), request.url);
-  if (file === undefined) return new Response("Not found", { status: 404 });
-  try {
-    const body = await readFile(file);
-    return new Response(body, { headers: { "content-type": contentTypeOf(file), "content-security-policy": CONTENT_SECURITY_POLICY } });
-  } catch {
-    return new Response("Not found", { status: 404 });
-  }
-}
 
 async function start(): Promise<void> {
   // The page and the sites ask for no permission: the camera, the microphone, the notifications and the others get no.
   // They also download no file.
   const sites = session.fromPartition(SITE_PARTITION);
   for (const each of [session.defaultSession, sites]) restrictSession(each);
-  protocol.handle(PAGE_SCHEME, serveFile);
+  // The handler gives each file of the page the content security policy of the package
+  protocol.handle(PAGE_SCHEME, pageHandler(join(build, "page"), { contentType: contentTypeOf }));
 
   // The log of an earlier development run moves into the folder of the data once. A failed move stops the app before
   // the store makes an empty log, so the next start tries again. The old file stays.
@@ -136,7 +128,7 @@ async function start(): Promise<void> {
   const registry = createRegistry(pairrankModule(store, { key: canonicalUrl }), bookmarks, picturesModule(pictures.capture));
   const server = new ProcedureServer({ registry, autoRegister: true });
 
-  const window = new BrowserWindow(windowOptions(join(build, "preload", "preload.cjs")));
+  const window = new BrowserWindow(windowOptions(join(build, "preload", "preload.cjs"), APP_WINDOW));
   showWhenReady(window, SHOW_TIMEOUT_MS, (message) => console.error(`desktop: ${message}`));
   window.webContents.on("render-process-gone", (_event, details) => stop(1, `the page stopped (${details.reason})`));
   window.webContents.on("did-fail-load", (_event, code, text, url, mainFrame) => {

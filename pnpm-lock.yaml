@@ -253,9 +253,9 @@ importers:
 
   packages/desktop:
     dependencies:
-      '@mark1russell7/files':
-        specifier: ^0.0.16
-        version: 0.0.16
+      '@mark1russell7/desktop':
+        specifier: ^0.1.15
+        version: 0.1.15(electron@45.8.2(supports-color@7.2.0))
       '@mark1russell7/layout-contract':
         specifier: ^0.12.0
         version: 0.12.1(zod@4.6.7)
@@ -1018,6 +1018,15 @@ packages:
     resolution: {integrity: sha512-v4bjYlm+zpIL2qCMlvGEwSfW0bMT4hq7xBTXZxeVLpBaXe7WIxb4jXtjMROZbhqyru1/UTu474uio6XzP99mhQ==}
     engines: {node: '>=22'}
     hasBin: true
+
+  '@mark1russell7/desktop@0.1.15':
+    resolution: {integrity: sha512-FHWg+29ojHQXQGQLLo4xXWuJHdXwAXacCCVPpwkmieDkym48RnUZ+dcBoDCASE9raiiXeq1WMsk9FOKZVUkhqA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      electron: '>=45.0.0'
+    peerDependenciesMeta:
+      electron:
+        optional: true
 
   '@mark1russell7/files@0.0.13':
     resolution: {integrity: sha512-i43ZLUa2jfIqz3FHm89S226usUWvgQ2dw7Vf58oGifLDNOWdOZAJ7H6ULKeYPpZItKJQkLn97RKxfC53QTZw9w==}
@@ -3849,6 +3858,12 @@ snapshots:
   '@mark1russell7/cue@8.0.0':
     dependencies:
       '@mark1russell7/text': 0.0.52
+
+  '@mark1russell7/desktop@0.1.15(electron@45.8.2(supports-color@7.2.0))':
+    dependencies:
+      '@mark1russell7/files': 0.0.16
+    optionalDependencies:
+      electron: 45.8.2(supports-color@7.2.0)
 
   '@mark1russell7/files@0.0.13': {}
 

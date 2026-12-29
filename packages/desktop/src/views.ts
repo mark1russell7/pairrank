@@ -8,10 +8,11 @@
  * unlocked slot lets the site navigate, and opens each new window of the site as a new tab of the slot. The actions of
  * the person (Back, Forward, Return to the site, tabs) work in the two states.
  */
+import { allowsSiteNavigation, failureOf, returnsKeys, siteViewPreferences } from "@mark1russell7/desktop";
 import type { Rect } from "@mark1russell7/layout-contract";
 import { type BrowseState, type LoadId, type SiteLock, type SlotAction, type SlotHost, type SlotId, type SurfaceEvent, type TabId, lockStops, refusalOf, siteLock } from "@pairrank/surfaces";
 import { type BaseWindow, WebContentsView } from "electron";
-import { MAX_TABS, allowsSiteNavigation, armsLock, failureOf, navigationOf, returnsKeys, siteViewPreferences, tabAfterClose, viewBounds } from "./index.ts";
+import { MAX_TABS, SITE_PARTITION, armsLock, navigationOf, tabAfterClose, viewBounds } from "./index.ts";
 
 /** The views of the sites of one window. */
 export interface SiteViews extends SlotHost {
@@ -137,7 +138,7 @@ export function siteViews(window: BaseWindow, send: (event: SurfaceEvent) => voi
 
   /** This function makes a tab of a slot, with the rules of the lock. Only the tab of the site sends the events of the load. */
   const makeTab = (slot: SlotId, entry: Entry, id: TabId): Tab => {
-    const view = new WebContentsView({ webPreferences: siteViewPreferences() });
+    const view = new WebContentsView({ webPreferences: siteViewPreferences(SITE_PARTITION) });
     view.setVisible(false);
     const contents = view.webContents;
     const first = id === 0;

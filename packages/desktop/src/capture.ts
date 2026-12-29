@@ -2,10 +2,11 @@
  * The capture of a site in the main process. A window off the screen loads the site with the rules of the site views.
  * Then it gives its last frame as a JPEG picture.
  */
+import { allowsSiteNavigation, captureWindowOptions, denyWindows, failureOf, restrictNavigation } from "@mark1russell7/desktop";
 import { errorMessage } from "@mark1russell7/text";
 import type { CaptureResult } from "@pairrank/surfaces";
 import { BrowserWindow, type NativeImage } from "electron";
-import { CAPTURE_FRAME_RATE, allowsSiteNavigation, captureWindowOptions, failureOf } from "./index.ts";
+import { CAPTURE_FRAME_RATE } from "./index.ts";
 import type { WindowCapture } from "./capture-session.ts";
 
 /** The options of `electronCapture`. */
@@ -68,10 +69,8 @@ export function electronCapture({ timeoutMs, paintDelayMs, quality }: ElectronCa
       contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
       contents.setAudioMuted(true);
       contents.setFrameRate(CAPTURE_FRAME_RATE);
-      contents.setWindowOpenHandler(() => ({ action: "deny" }));
-      contents.on("will-navigate", (event, target) => {
-        if (!allowsSiteNavigation(target)) event.preventDefault();
-      });
+      denyWindows(contents);
+      restrictNavigation(contents, allowsSiteNavigation);
       contents.on("paint", (_event, _dirty, image) => {
         painted = image;
         frames += 1;
