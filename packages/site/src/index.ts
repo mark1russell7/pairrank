@@ -66,9 +66,9 @@ function drawCard(card: HTMLButtonElement, id: string | undefined, number: "1" |
   const name = document.createElement("span");
   name.className = "card-name";
   name.textContent = site.title;
-  card.append(key, drawing(site.id, site.host), name);
+  card.append(key, " ", drawing(site.id, site.host), " ", name);
   card.dataset["site"] = site.id;
-  card.setAttribute("aria-label", `${number === "1" ? "One" : "Two"} is better: ${site.title}`);
+  card.setAttribute("aria-label", `${number} ${site.host} ${site.title}: ${number === "1" ? "one" : "two"} is better`);
   if (changed && !reduceMotion.matches) card.animate([{ opacity: 0.35, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
 }
 
