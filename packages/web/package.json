@@ -14,7 +14,7 @@
     "e2e": "tsdown && node src/e2e/browser.e2e.ts"
   },
   "dependencies": {
-    "@mark1russell7/text": "^0.2.0",
+    "@mark1russell7/text": "^0.3.0",
     "@pairrank/host": "workspace:*",
     "@pairrank/store": "workspace:*",
     "@pairrank/surfaces": "workspace:*",
@@ -28,7 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^9.0.0",
+    "@mark1russell7/cue": "^10.0.0",
     "@mark1russell7/service": "^0.15.7",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
